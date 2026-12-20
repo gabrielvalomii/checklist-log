@@ -1,0 +1,10 @@
+# Depend?ncias e build
+node_modules/
+dist/
+
+# Segredos: as senhas do banco e o JWT_SECRET
+.env
+
+# Criados pelo VS Code e pelo Claude, n?o fazem parte do projeto
+.github/modernize/
+.claude/settings.local.json

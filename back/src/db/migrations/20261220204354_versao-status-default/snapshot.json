@@ -1,0 +1,836 @@
+{
+  "version": "2",
+  "dialect": "mssql",
+  "id": "f987d750-43d6-4297-9a98-5c1b4357f796",
+  "prevIds": [
+    "93a4d02b-5ad1-41da-8b28-932487b7015c"
+  ],
+  "ddl": [
+    {
+      "schema": "dbo",
+      "name": "checklist",
+      "entityType": "tables"
+    },
+    {
+      "schema": "dbo",
+      "name": "execucao",
+      "entityType": "tables"
+    },
+    {
+      "schema": "dbo",
+      "name": "pergunta",
+      "entityType": "tables"
+    },
+    {
+      "schema": "dbo",
+      "name": "plant",
+      "entityType": "tables"
+    },
+    {
+      "schema": "dbo",
+      "name": "resposta",
+      "entityType": "tables"
+    },
+    {
+      "schema": "dbo",
+      "name": "setor",
+      "entityType": "tables"
+    },
+    {
+      "schema": "dbo",
+      "name": "usuario",
+      "entityType": "tables"
+    },
+    {
+      "schema": "dbo",
+      "name": "checklist_versao",
+      "entityType": "tables"
+    },
+    {
+      "schema": "dbo",
+      "table": "checklist",
+      "name": "id",
+      "type": "int",
+      "notNull": true,
+      "generated": null,
+      "identity": {
+        "seed": 1,
+        "increment": 1
+      },
+      "entityType": "columns"
+    },
+    {
+      "schema": "dbo",
+      "table": "checklist",
+      "name": "codigo",
+      "type": "varchar(30)",
+      "notNull": true,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "dbo",
+      "table": "checklist",
+      "name": "nome",
+      "type": "nvarchar(150)",
+      "notNull": true,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "dbo",
+      "table": "checklist",
+      "name": "setor_id",
+      "type": "int",
+      "notNull": true,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "dbo",
+      "table": "execucao",
+      "name": "id",
+      "type": "int",
+      "notNull": true,
+      "generated": null,
+      "identity": {
+        "seed": 1,
+        "increment": 1
+      },
+      "entityType": "columns"
+    },
+    {
+      "schema": "dbo",
+      "table": "execucao",
+      "name": "usuario_id",
+      "type": "int",
+      "notNull": true,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "dbo",
+      "table": "execucao",
+      "name": "checklist_id",
+      "type": "int",
+      "notNull": true,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "dbo",
+      "table": "execucao",
+      "name": "versao_id",
+      "type": "int",
+      "notNull": true,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "dbo",
+      "table": "execucao",
+      "name": "setor_id",
+      "type": "int",
+      "notNull": true,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "dbo",
+      "table": "execucao",
+      "name": "data_execucao",
+      "type": "datetime2",
+      "notNull": true,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "dbo",
+      "table": "pergunta",
+      "name": "id",
+      "type": "int",
+      "notNull": true,
+      "generated": null,
+      "identity": {
+        "seed": 1,
+        "increment": 1
+      },
+      "entityType": "columns"
+    },
+    {
+      "schema": "dbo",
+      "table": "pergunta",
+      "name": "versao_id",
+      "type": "int",
+      "notNull": true,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "dbo",
+      "table": "pergunta",
+      "name": "ordem",
+      "type": "int",
+      "notNull": true,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "dbo",
+      "table": "pergunta",
+      "name": "descricao",
+      "type": "nvarchar(500)",
+      "notNull": true,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "dbo",
+      "table": "pergunta",
+      "name": "tipo_resposta",
+      "type": "varchar(20)",
+      "notNull": true,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "dbo",
+      "table": "pergunta",
+      "name": "obrigatoria",
+      "type": "bit",
+      "notNull": true,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "dbo",
+      "table": "plant",
+      "name": "id",
+      "type": "int",
+      "notNull": true,
+      "generated": null,
+      "identity": {
+        "seed": 1,
+        "increment": 1
+      },
+      "entityType": "columns"
+    },
+    {
+      "schema": "dbo",
+      "table": "plant",
+      "name": "nome",
+      "type": "nvarchar(100)",
+      "notNull": true,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "dbo",
+      "table": "resposta",
+      "name": "id",
+      "type": "int",
+      "notNull": true,
+      "generated": null,
+      "identity": {
+        "seed": 1,
+        "increment": 1
+      },
+      "entityType": "columns"
+    },
+    {
+      "schema": "dbo",
+      "table": "resposta",
+      "name": "execucao_id",
+      "type": "int",
+      "notNull": true,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "dbo",
+      "table": "resposta",
+      "name": "pergunta_id",
+      "type": "int",
+      "notNull": true,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "dbo",
+      "table": "resposta",
+      "name": "valor",
+      "type": "nvarchar(500)",
+      "notNull": true,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "dbo",
+      "table": "resposta",
+      "name": "observacao",
+      "type": "nvarchar(1000)",
+      "notNull": false,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "dbo",
+      "table": "setor",
+      "name": "id",
+      "type": "int",
+      "notNull": true,
+      "generated": null,
+      "identity": {
+        "seed": 1,
+        "increment": 1
+      },
+      "entityType": "columns"
+    },
+    {
+      "schema": "dbo",
+      "table": "setor",
+      "name": "nome",
+      "type": "nvarchar(100)",
+      "notNull": true,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "dbo",
+      "table": "setor",
+      "name": "plant_id",
+      "type": "int",
+      "notNull": true,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "dbo",
+      "table": "usuario",
+      "name": "id",
+      "type": "int",
+      "notNull": true,
+      "generated": null,
+      "identity": {
+        "seed": 1,
+        "increment": 1
+      },
+      "entityType": "columns"
+    },
+    {
+      "schema": "dbo",
+      "table": "usuario",
+      "name": "nome",
+      "type": "nvarchar(150)",
+      "notNull": true,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "dbo",
+      "table": "usuario",
+      "name": "matricula",
+      "type": "varchar(20)",
+      "notNull": true,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "dbo",
+      "table": "usuario",
+      "name": "senha_hash",
+      "type": "varchar(200)",
+      "notNull": true,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "dbo",
+      "table": "usuario",
+      "name": "perfil",
+      "type": "varchar(10)",
+      "notNull": true,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "dbo",
+      "table": "usuario",
+      "name": "setor_id",
+      "type": "int",
+      "notNull": true,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "dbo",
+      "table": "checklist_versao",
+      "name": "id",
+      "type": "int",
+      "notNull": true,
+      "generated": null,
+      "identity": {
+        "seed": 1,
+        "increment": 1
+      },
+      "entityType": "columns"
+    },
+    {
+      "schema": "dbo",
+      "table": "checklist_versao",
+      "name": "checklist_id",
+      "type": "int",
+      "notNull": true,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "dbo",
+      "table": "checklist_versao",
+      "name": "numero_versao",
+      "type": "int",
+      "notNull": true,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "dbo",
+      "table": "checklist_versao",
+      "name": "status",
+      "type": "varchar(20)",
+      "notNull": true,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "dbo",
+      "table": "checklist_versao",
+      "name": "criado_em",
+      "type": "datetime2",
+      "notNull": true,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "dbo",
+      "table": "checklist",
+      "name": "checklist_pkey",
+      "nameExplicit": false,
+      "columns": [
+        "id"
+      ],
+      "entityType": "pks"
+    },
+    {
+      "schema": "dbo",
+      "table": "execucao",
+      "name": "execucao_pkey",
+      "nameExplicit": false,
+      "columns": [
+        "id"
+      ],
+      "entityType": "pks"
+    },
+    {
+      "schema": "dbo",
+      "table": "pergunta",
+      "name": "pergunta_pkey",
+      "nameExplicit": false,
+      "columns": [
+        "id"
+      ],
+      "entityType": "pks"
+    },
+    {
+      "schema": "dbo",
+      "table": "plant",
+      "name": "plant_pkey",
+      "nameExplicit": false,
+      "columns": [
+        "id"
+      ],
+      "entityType": "pks"
+    },
+    {
+      "schema": "dbo",
+      "table": "resposta",
+      "name": "resposta_pkey",
+      "nameExplicit": false,
+      "columns": [
+        "id"
+      ],
+      "entityType": "pks"
+    },
+    {
+      "schema": "dbo",
+      "table": "setor",
+      "name": "setor_pkey",
+      "nameExplicit": false,
+      "columns": [
+        "id"
+      ],
+      "entityType": "pks"
+    },
+    {
+      "schema": "dbo",
+      "table": "usuario",
+      "name": "usuario_pkey",
+      "nameExplicit": false,
+      "columns": [
+        "id"
+      ],
+      "entityType": "pks"
+    },
+    {
+      "schema": "dbo",
+      "table": "checklist_versao",
+      "name": "checklist_versao_pkey",
+      "nameExplicit": false,
+      "columns": [
+        "id"
+      ],
+      "entityType": "pks"
+    },
+    {
+      "schema": "dbo",
+      "table": "checklist",
+      "name": "checklist_setor_id_setor_id_fk",
+      "columns": [
+        "setor_id"
+      ],
+      "nameExplicit": false,
+      "schemaTo": "dbo",
+      "tableTo": "setor",
+      "columnsTo": [
+        "id"
+      ],
+      "onUpdate": "NO ACTION",
+      "onDelete": "NO ACTION",
+      "entityType": "fks"
+    },
+    {
+      "schema": "dbo",
+      "table": "execucao",
+      "name": "execucao_usuario_id_usuario_id_fk",
+      "columns": [
+        "usuario_id"
+      ],
+      "nameExplicit": false,
+      "schemaTo": "dbo",
+      "tableTo": "usuario",
+      "columnsTo": [
+        "id"
+      ],
+      "onUpdate": "NO ACTION",
+      "onDelete": "NO ACTION",
+      "entityType": "fks"
+    },
+    {
+      "schema": "dbo",
+      "table": "execucao",
+      "name": "execucao_checklist_id_checklist_id_fk",
+      "columns": [
+        "checklist_id"
+      ],
+      "nameExplicit": false,
+      "schemaTo": "dbo",
+      "tableTo": "checklist",
+      "columnsTo": [
+        "id"
+      ],
+      "onUpdate": "NO ACTION",
+      "onDelete": "NO ACTION",
+      "entityType": "fks"
+    },
+    {
+      "schema": "dbo",
+      "table": "execucao",
+      "name": "execucao_versao_id_checklist_versao_id_fk",
+      "columns": [
+        "versao_id"
+      ],
+      "nameExplicit": false,
+      "schemaTo": "dbo",
+      "tableTo": "checklist_versao",
+      "columnsTo": [
+        "id"
+      ],
+      "onUpdate": "NO ACTION",
+      "onDelete": "NO ACTION",
+      "entityType": "fks"
+    },
+    {
+      "schema": "dbo",
+      "table": "execucao",
+      "name": "execucao_setor_id_setor_id_fk",
+      "columns": [
+        "setor_id"
+      ],
+      "nameExplicit": false,
+      "schemaTo": "dbo",
+      "tableTo": "setor",
+      "columnsTo": [
+        "id"
+      ],
+      "onUpdate": "NO ACTION",
+      "onDelete": "NO ACTION",
+      "entityType": "fks"
+    },
+    {
+      "schema": "dbo",
+      "table": "pergunta",
+      "name": "pergunta_versao_id_checklist_versao_id_fk",
+      "columns": [
+        "versao_id"
+      ],
+      "nameExplicit": false,
+      "schemaTo": "dbo",
+      "tableTo": "checklist_versao",
+      "columnsTo": [
+        "id"
+      ],
+      "onUpdate": "NO ACTION",
+      "onDelete": "NO ACTION",
+      "entityType": "fks"
+    },
+    {
+      "schema": "dbo",
+      "table": "resposta",
+      "name": "resposta_execucao_id_execucao_id_fk",
+      "columns": [
+        "execucao_id"
+      ],
+      "nameExplicit": false,
+      "schemaTo": "dbo",
+      "tableTo": "execucao",
+      "columnsTo": [
+        "id"
+      ],
+      "onUpdate": "NO ACTION",
+      "onDelete": "NO ACTION",
+      "entityType": "fks"
+    },
+    {
+      "schema": "dbo",
+      "table": "resposta",
+      "name": "resposta_pergunta_id_pergunta_id_fk",
+      "columns": [
+        "pergunta_id"
+      ],
+      "nameExplicit": false,
+      "schemaTo": "dbo",
+      "tableTo": "pergunta",
+      "columnsTo": [
+        "id"
+      ],
+      "onUpdate": "NO ACTION",
+      "onDelete": "NO ACTION",
+      "entityType": "fks"
+    },
+    {
+      "schema": "dbo",
+      "table": "setor",
+      "name": "setor_plant_id_plant_id_fk",
+      "columns": [
+        "plant_id"
+      ],
+      "nameExplicit": false,
+      "schemaTo": "dbo",
+      "tableTo": "plant",
+      "columnsTo": [
+        "id"
+      ],
+      "onUpdate": "NO ACTION",
+      "onDelete": "NO ACTION",
+      "entityType": "fks"
+    },
+    {
+      "schema": "dbo",
+      "table": "usuario",
+      "name": "usuario_setor_id_setor_id_fk",
+      "columns": [
+        "setor_id"
+      ],
+      "nameExplicit": false,
+      "schemaTo": "dbo",
+      "tableTo": "setor",
+      "columnsTo": [
+        "id"
+      ],
+      "onUpdate": "NO ACTION",
+      "onDelete": "NO ACTION",
+      "entityType": "fks"
+    },
+    {
+      "schema": "dbo",
+      "table": "checklist_versao",
+      "name": "checklist_versao_checklist_id_checklist_id_fk",
+      "columns": [
+        "checklist_id"
+      ],
+      "nameExplicit": false,
+      "schemaTo": "dbo",
+      "tableTo": "checklist",
+      "columnsTo": [
+        "id"
+      ],
+      "onUpdate": "NO ACTION",
+      "onDelete": "NO ACTION",
+      "entityType": "fks"
+    },
+    {
+      "schema": "dbo",
+      "table": "checklist_versao",
+      "name": "UX_versao_ativa",
+      "columns": [
+        {
+          "value": "checklist_id",
+          "isExpression": false
+        }
+      ],
+      "isUnique": true,
+      "where": "[status] = 'ATIVA'",
+      "entityType": "indexes"
+    },
+    {
+      "schema": "dbo",
+      "table": "pergunta",
+      "name": "UQ_pergunta_versao_ordem",
+      "nameExplicit": true,
+      "columns": [
+        "versao_id",
+        "ordem"
+      ],
+      "entityType": "uniques"
+    },
+    {
+      "schema": "dbo",
+      "table": "resposta",
+      "name": "UQ_resposta_execucao_pergunta",
+      "nameExplicit": true,
+      "columns": [
+        "execucao_id",
+        "pergunta_id"
+      ],
+      "entityType": "uniques"
+    },
+    {
+      "schema": "dbo",
+      "table": "setor",
+      "name": "UQ_setor_plant_nome",
+      "nameExplicit": true,
+      "columns": [
+        "plant_id",
+        "nome"
+      ],
+      "entityType": "uniques"
+    },
+    {
+      "schema": "dbo",
+      "table": "checklist_versao",
+      "name": "UQ_versao_checklist_numero",
+      "nameExplicit": true,
+      "columns": [
+        "checklist_id",
+        "numero_versao"
+      ],
+      "entityType": "uniques"
+    },
+    {
+      "schema": "dbo",
+      "table": "checklist",
+      "name": "UQ_checklist_codigo",
+      "nameExplicit": true,
+      "columns": [
+        "codigo"
+      ],
+      "entityType": "uniques"
+    },
+    {
+      "schema": "dbo",
+      "table": "plant",
+      "name": "UQ_plant_nome",
+      "nameExplicit": true,
+      "columns": [
+        "nome"
+      ],
+      "entityType": "uniques"
+    },
+    {
+      "schema": "dbo",
+      "table": "usuario",
+      "name": "UQ_usuario_matricula",
+      "nameExplicit": true,
+      "columns": [
+        "matricula"
+      ],
+      "entityType": "uniques"
+    },
+    {
+      "schema": "dbo",
+      "table": "execucao",
+      "name": "execucao_data_execucao_default",
+      "column": "data_execucao",
+      "nameExplicit": false,
+      "default": "(SYSUTCDATETIME())",
+      "entityType": "defaults"
+    },
+    {
+      "schema": "dbo",
+      "table": "pergunta",
+      "name": "pergunta_obrigatoria_default",
+      "column": "obrigatoria",
+      "nameExplicit": false,
+      "default": "(1)",
+      "entityType": "defaults"
+    },
+    {
+      "schema": "dbo",
+      "table": "checklist_versao",
+      "name": "checklist_versao_status_default",
+      "column": "status",
+      "nameExplicit": false,
+      "default": "('INATIVA')",
+      "entityType": "defaults"
+    },
+    {
+      "schema": "dbo",
+      "table": "checklist_versao",
+      "name": "checklist_versao_criado_em_default",
+      "column": "criado_em",
+      "nameExplicit": false,
+      "default": "(SYSUTCDATETIME())",
+      "entityType": "defaults"
+    }
+  ],
+  "renames": []
+}
