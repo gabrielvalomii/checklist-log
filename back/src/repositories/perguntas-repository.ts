@@ -1,24 +1,20 @@
-import type { promises } from 'dns'
-
-export interface pergunta {
+export interface perguntas {
   id: number
-  versaoid: number
+  versaoId: number
+  pergunta: string
+  descricao: string | null
   ordem: number
-  descricao: string
-  obrigatorio: boolean
 }
 
-export interface createpergunta {
-  versaoid: number
+export interface CreatePerguntasData {
+  versaoId: number
+  pergunta: string
+  descricao: string | null
   ordem: number
-  descricao: string
-  obrigatorio: boolean
-  tiporesposta: string
 }
 
-export interface perguntaRepository {
-  findMany(versaoid: number): Promise<pergunta[]>
-  findByid(id: number): Promise<pergunta | null>
-  FindByversao(versaoid: number, id: number): Promise<pergunta | null>
-  Findcreate(data: createpergunta): Promise<pergunta>
+export interface PerguntasRepository {
+  findMany(): Promise<perguntas[]>
+  findById(id: number): Promise<perguntas | null>
+  create(data: CreatePerguntasData): Promise<perguntas>
 }

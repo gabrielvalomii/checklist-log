@@ -12,7 +12,6 @@
       "!**/dist",
       "!**/node_modules",
       "!**/data",
-      "!**/.github",
       "!**/src/db/migrations"
     ]
   },

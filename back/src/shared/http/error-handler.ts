@@ -3,7 +3,6 @@ import {
   hasZodFastifySchemaValidationErrors,
   isResponseSerializationError,
 } from 'fastify-type-provider-zod'
-import { ZodError } from 'zod'
 import { AppError } from '../errors/app-error.js'
 import type { ErrorResponse } from './error-schemas.js'
 
@@ -30,21 +29,6 @@ export function errorHandler(
         details: error.validation.map((issue) => ({
           path: issue.instancePath || `/${error.validationContext ?? ''}`,
           message: issue.message ?? 'Invalid value',
-        })),
-      },
-    }
-    return reply.status(400).send(body)
-  }
-
-  // Validação feita na mão na rota: schema.parse(request.body)
-  if (error instanceof ZodError) {
-    const body: ErrorResponse = {
-      error: {
-        code: 'VALIDATION_ERROR',
-        message: 'The request is invalid.',
-        details: error.issues.map((issue) => ({
-          path: `/${issue.path.join('/')}`,
-          message: issue.message,
         })),
       },
     }

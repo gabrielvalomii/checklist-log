@@ -18,11 +18,12 @@ export const createChecklistRoute: FastifyPluginAsyncZod<
   app.post(
     '/checklists',
     {
-      preHandler: [requireAuth],
+      preHandler: [requireAuth], // 401 without a session
       schema: {
         tags: ['Checklists'],
-        summary: 'Cria um checklist',
-        description: 'Só ADM. O código é único. Cria junto a versão 1, ATIVA.',
+        summary: 'Create a checklist',
+        description:
+          'Only CheckList administrators (ADMIN in portal.AppUserRole). The code must be unique and the sector must exist (404 otherwise). Version 1.0 is created with it and returned in versao.',
         security: [{ cookieAuth: [] }],
         body: createChecklistBodySchema,
         response: {
@@ -36,10 +37,15 @@ export const createChecklistRoute: FastifyPluginAsyncZod<
       },
     },
     async (request, reply) => {
-      const { checklist, versao } = await createChecklist.execute(
-        request.user,
-        request.body,
-      )
+      const { code, nome, linha, sectorId } = request.body
+
+      const { checklist, versao } = await createChecklist.execute({
+        user: request.user,
+        code,
+        nome,
+        linha,
+        sectorId,
+      })
 
       return reply.status(201).send({ checklist, versao })
     },

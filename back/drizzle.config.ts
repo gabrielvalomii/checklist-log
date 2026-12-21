@@ -1,6 +1,8 @@
 import { defineConfig } from 'drizzle-kit'
 import { env } from './src/shared/env.js'
 
+// Só para GERAR o SQL (npm run db:generate). As tabelas do CheckList são criadas à
+// mão no banco da empresa: nunca use drizzle-kit push/migrate contra ele.
 export default defineConfig({
   dialect: 'mssql',
   schema: './src/db/schema/index.ts',
@@ -16,4 +18,5 @@ export default defineConfig({
       trustServerCertificate: env.DB_TRUST_SERVER_CERTIFICATE,
     },
   },
+  verbose: true,
 })

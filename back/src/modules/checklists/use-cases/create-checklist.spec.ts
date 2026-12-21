@@ -1,59 +1,100 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import { AdminOnlyError } from '../../../_errors/auth-errors/admin-only-error.js'
-import { ChecklistCodigoAlreadyExistsError } from '../../../_errors/checklist-errors/checklist-codigo-already-exists-error.js'
-import { SetorNotFoundError } from '../../../_errors/setor-errors/setor-not-found-error.js'
+import { ChecklistCodeAlreadyExistsError } from '../../../_errors/checklist-errors/checklist-code-already-exists-error.js'
+import { SectorNotFoundError } from '../../../_errors/sector-errors/sector-not-found-error.js'
 import { InMemoryChecklistsRepository } from '../../../repositories/in-memory/in-memory-checklists-repository.js'
-import { InMemorySetoresRepository } from '../../../repositories/in-memory/in-memory-setores-repository.js'
-import { InMemoryVersoesRepository } from '../../../repositories/in-memory/in-memory-versoes-repository.js'
-import { makeUser } from '../../../test/make-user.js'
+import { InMemorySectorsRepository } from '../../../repositories/in-memory/in-memory-sectors-repository.js'
+import { InMemoryVersaoRepository } from '../../../repositories/in-memory/in-memory-versao-repository.js'
+import type { SessionUser } from '../../auth/session-user.js'
 import { CreateChecklist } from './create-checklist.js'
 
-let versoesRepository: InMemoryVersoesRepository
+const admin: SessionUser = {
+  employeeNumber: '1001',
+  displayName: 'Ana Admin',
+  roles: ['ADMIN'],
+  isAdmin: true,
+}
+const user: SessionUser = {
+  employeeNumber: '1002',
+  displayName: 'Bruno User',
+  roles: ['USER'],
+  isAdmin: false,
+}
+
+// Valid input: sector 1 (Segurança) is created in beforeEach
+const input = {
+  code: 'S-1',
+  nome: 'Checklist Vida',
+  linha: 'ENN1 L1',
+  sectorId: 1,
+}
+
 let checklistsRepository: InMemoryChecklistsRepository
-let setoresRepository: InMemorySetoresRepository
+let versaoRepository: InMemoryVersaoRepository
+let sectorsRepository: InMemorySectorsRepository
 let sut: CreateChecklist
-const admin = makeUser()
-const dados = { codigo: 'CK-01', nome: 'Segurança semanal', setorId: 1 }
 
 describe('CreateChecklist', () => {
-  beforeEach(async () => {
-    versoesRepository = new InMemoryVersoesRepository()
-    checklistsRepository = new InMemoryChecklistsRepository(versoesRepository)
-    setoresRepository = new InMemorySetoresRepository()
-    sut = new CreateChecklist(checklistsRepository, setoresRepository)
-    await setoresRepository.create({ nome: 'Produção', plantId: 1 })
-  })
-
-  it('cria o checklist junto com a versão 1 ativa', async () => {
-    const { checklist, versao } = await sut.execute(admin, dados)
-
-    expect(checklist).toEqual({ id: 1, ...dados })
-    expect(versao).toMatchObject({
-      checklistId: checklist.id,
-      numeroVersao: 1,
-      status: 'ATIVA',
-    })
-    expect(versoesRepository.items).toHaveLength(1)
-  })
-
-  it('não repete o código', async () => {
-    await sut.execute(admin, dados)
-
-    await expect(
-      sut.execute(admin, { ...dados, nome: 'Outro' }),
-    ).rejects.toThrow(ChecklistCodigoAlreadyExistsError)
-    expect(versoesRepository.items).toHaveLength(1)
-  })
-
-  it('não cria em setor que não existe', async () => {
-    await expect(sut.execute(admin, { ...dados, setorId: 99 })).rejects.toThrow(
-      SetorNotFoundError,
+  beforeEach(() => {
+    checklistsRepository = new InMemoryChecklistsRepository()
+    versaoRepository = new InMemoryVersaoRepository()
+    sectorsRepository = new InMemorySectorsRepository()
+    sectorsRepository.create({ plantId: 1, nome: 'Segurança' })
+    sut = new CreateChecklist(
+      checklistsRepository,
+      versaoRepository,
+      sectorsRepository,
     )
   })
 
-  it('só ADM cria checklist', async () => {
+  it('creates a checklist', async () => {
+    const { checklist } = await sut.execute({ user: admin, ...input })
+
+    expect(checklist).toEqual({ id: 1, ...input })
+    expect(checklistsRepository.items).toHaveLength(1)
+  })
+
+  it('creates version 1.0 together with the checklist', async () => {
+    const { checklist, versao } = await sut.execute({ user: admin, ...input })
+
+    expect(versao).toEqual({
+      id: 1,
+      checklistId: checklist.id,
+      codigo: '1.0',
+      status: 'active',
+    })
+    expect(versaoRepository.items).toHaveLength(1)
+  })
+
+  it('refuses a person who is not ADMIN', async () => {
+    await expect(sut.execute({ user, ...input })).rejects.toBeInstanceOf(
+      AdminOnlyError,
+    )
+    expect(checklistsRepository.items).toHaveLength(0)
+  })
+
+  it('refuses a code already in use', async () => {
+    await checklistsRepository.create(input)
+
     await expect(
-      sut.execute(makeUser({ perfil: 'USER' }), dados),
-    ).rejects.toThrow(AdminOnlyError)
+      sut.execute({ user: admin, ...input, nome: 'Outro' }),
+    ).rejects.toBeInstanceOf(ChecklistCodeAlreadyExistsError)
+  })
+
+  it('creates no version when the checklist is refused', async () => {
+    await checklistsRepository.create(input)
+
+    await expect(
+      sut.execute({ user: admin, ...input, nome: 'Outro' }),
+    ).rejects.toBeInstanceOf(ChecklistCodeAlreadyExistsError)
+    expect(versaoRepository.items).toHaveLength(0)
+  })
+
+  it('refuses a sector that does not exist (404)', async () => {
+    await expect(
+      sut.execute({ user: admin, ...input, sectorId: 999 }),
+    ).rejects.toBeInstanceOf(SectorNotFoundError)
+    expect(checklistsRepository.items).toHaveLength(0)
+    expect(versaoRepository.items).toHaveLength(0)
   })
 })

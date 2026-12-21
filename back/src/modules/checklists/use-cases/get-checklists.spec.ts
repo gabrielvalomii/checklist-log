@@ -1,41 +1,57 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import { InMemoryChecklistsRepository } from '../../../repositories/in-memory/in-memory-checklists-repository.js'
-import { InMemoryVersoesRepository } from '../../../repositories/in-memory/in-memory-versoes-repository.js'
-import { makeUser } from '../../../test/make-user.js'
 import { GetChecklists } from './get-checklists.js'
 
 let checklistsRepository: InMemoryChecklistsRepository
 let sut: GetChecklists
 
 describe('GetChecklists', () => {
-  beforeEach(async () => {
-    checklistsRepository = new InMemoryChecklistsRepository(
-      new InMemoryVersoesRepository(),
-    )
+  beforeEach(() => {
+    checklistsRepository = new InMemoryChecklistsRepository()
     sut = new GetChecklists(checklistsRepository)
-    await checklistsRepository.createWithFirstVersion({
-      codigo: 'A',
-      nome: 'Do setor 1',
-      setorId: 1,
-    })
-    await checklistsRepository.createWithFirstVersion({
-      codigo: 'B',
-      nome: 'Do setor 2',
-      setorId: 2,
-    })
   })
 
-  it('ADM vê todos', async () => {
-    const { checklists } = await sut.execute(makeUser({ perfil: 'ADM' }))
+  it('returns the checklists of the sector ordered by name', async () => {
+    await checklistsRepository.create({
+      code: 'S-1',
+      nome: 'Vida',
+      linha: 'ENN1 L1',
+      sectorId: 1,
+    })
+    await checklistsRepository.create({
+      code: 'S-2',
+      nome: 'EPI',
+      linha: 'ENN1 L1',
+      sectorId: 1,
+    })
 
-    expect(checklists).toHaveLength(2)
+    const { checklists } = await sut.execute(1)
+
+    expect(checklists.map((c) => c.nome)).toEqual(['EPI', 'Vida'])
   })
 
-  it('USER vê só os do próprio setor', async () => {
-    const { checklists } = await sut.execute(
-      makeUser({ perfil: 'USER', setorId: 2 }),
-    )
+  it('leaves out checklists of other sectors', async () => {
+    await checklistsRepository.create({
+      code: 'S-1',
+      nome: 'Vida',
+      linha: 'ENN1 L1',
+      sectorId: 1,
+    })
+    await checklistsRepository.create({
+      code: 'Q-1',
+      nome: 'Inspeção',
+      linha: 'ENN1 L1',
+      sectorId: 2,
+    })
 
-    expect(checklists.map((c) => c.codigo)).toEqual(['B'])
+    const { checklists } = await sut.execute(2)
+
+    expect(checklists.map((c) => c.code)).toEqual(['Q-1'])
+  })
+
+  it('returns an empty list when the sector has none', async () => {
+    const { checklists } = await sut.execute(1)
+
+    expect(checklists).toEqual([])
   })
 })

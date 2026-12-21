@@ -15,16 +15,16 @@ export const getPlantsRoute: FastifyPluginAsyncZod<
   app.get(
     '/plants',
     {
-      preHandler: [requireAuth],
+      preHandler: [requireAuth], // 401 without a session
       schema: {
         tags: ['Plants'],
-        summary: 'Lista as plantas',
-        description: 'Todas as plantas, ordenadas por nome.',
+        summary: 'List the plants',
+        description:
+          'Plants linked to the CheckList in the portal (portal.AppPlant), active in core and in the link, ordered by name.',
         security: [{ cookieAuth: [] }],
         response: {
           200: getPlantsResponseSchema,
           401: errorResponseSchema,
-          500: errorResponseSchema,
         },
       },
     },

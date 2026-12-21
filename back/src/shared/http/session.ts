@@ -5,27 +5,29 @@ export interface SessionConfig {
   jwtSecret: string
   cookieName: string
   ttlSeconds: number
-  // true em produção: o cookie só trafega por HTTPS
+  // true in production: the cookie is only sent over HTTPS
   secureCookie: boolean
 }
 
-// As mesmas opções para gravar e apagar o cookie, senão o navegador o mantém
+// Same options to set and to clear the cookie, otherwise the browser keeps it.
 export function sessionCookieOptions(
   config: SessionConfig,
 ): CookieSerializeOptions {
   return {
-    httpOnly: true, // o JavaScript da página não lê o token
+    httpOnly: true, // JavaScript in the page cannot read the token
     secure: config.secureCookie,
-    sameSite: 'lax', // não vai em POST vindo de outro site (CSRF)
+    sameSite: 'lax', // not sent on cross-site POSTs (CSRF)
     path: '/',
   }
 }
 
 declare module '@fastify/jwt' {
   interface FastifyJWT {
-    // Dentro do token vai só o id do usuário
-    payload: { sub: string }
-    // O que o requireAuth coloca em request.user
+    // What goes inside the token: the employee number and the name from the
+    // login source. Roles are read from the portal on every request, so
+    // changes apply without logging in again.
+    payload: { sub: string; name?: string }
+    // What requireAuth puts in request.user
     user: SessionUser
   }
 }

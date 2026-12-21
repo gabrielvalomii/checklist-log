@@ -1,26 +1,20 @@
-// Contrato que os use cases conhecem. Quem implementa: mssql/ (banco real) e
-// in-memory/ (testes).
+// What the use cases know about plants. They come from core.Plant (shared
+// by every app) and only the ones linked to the CheckList in portal.AppPlant count.
+// The MSSQL and in-memory classes implement this contract; use cases never
+// import the database.
 
 export interface Plant {
   id: number
-  nome: string
-}
-
-// O que é preciso para criar: o id quem gera é o banco
-export interface CreatePlantData {
-  nome: string
+  countryId: number
+  code: string
+  name: string
+  slug: string
+  active: boolean
+  createdAt: Date
 }
 
 export interface PlantsRepository {
-  // Todas as plantas, ordenadas por nome
-  findMany(): Promise<Plant[]>
-
-  // A planta com esse id, ou null se não existir
-  findById(id: number): Promise<Plant | null>
-
-  // A planta com esse nome, ou null se não existir
-  findByNome(nome: string): Promise<Plant | null>
-
-  // Grava a planta e devolve a linha criada, já com o id
-  create(data: CreatePlantData): Promise<Plant>
+  // Plants the CheckList uses: linked to the app and active in core and in the
+  // link, ordered by name
+  findManyOfApp(): Promise<Plant[]>
 }

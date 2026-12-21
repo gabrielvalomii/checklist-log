@@ -5,63 +5,44 @@ import type {
   ChecklistsRepository,
   CreateChecklistData,
 } from '../checklists-repository.js'
-import type { VersoesRepository } from '../versoes-repository.js'
-
-const colunas = {
-  id: checklists.id,
-  codigo: checklists.codigo,
-  nome: checklists.nome,
-  setorId: checklists.setorId,
-}
 
 export class MssqlChecklistsRepository implements ChecklistsRepository {
-  constructor(
-    private readonly db: Database,
-    private readonly versoesRepository: VersoesRepository,
-  ) {}
+  constructor(private readonly db: Database) {}
 
-  async findMany({ setorId }: { setorId?: number }) {
+  async findMany(sectorId: number) {
     return this.db
-      .select(colunas)
+      .select()
       .from(checklists)
-      .where(
-        setorId === undefined ? undefined : eq(checklists.setorId, setorId),
-      )
+      .where(eq(checklists.sectorId, sectorId))
       .orderBy(asc(checklists.nome))
+  }
+
+  async findByCode(code: string) {
+    const [checklist] = await this.db
+      .select()
+      .from(checklists)
+      .where(eq(checklists.code, code))
+
+    return checklist ?? null
   }
 
   async findById(id: number) {
     const [checklist] = await this.db
-      .select(colunas)
+      .select()
       .from(checklists)
       .where(eq(checklists.id, id))
 
     return checklist ?? null
   }
 
-  async findByCodigo(codigo: string) {
-    const [checklist] = await this.db
-      .select(colunas)
-      .from(checklists)
-      .where(eq(checklists.codigo, codigo))
+  async create(data: CreateChecklistData) {
+    // SQL Server has no RETURNING: OUTPUT INSERTED.* brings back the new row
+    // (with the Id the database generated)
+    const [checklist] = await this.db.insert(checklists).output().values(data)
+    // One row inserted = one row in OUTPUT; never empty unless the INSERT failed
+    if (!checklist)
+      throw new Error('INSERT into checklist.Checklist returned no row')
 
-    return checklist ?? null
-  }
-
-  async createWithFirstVersion(data: CreateChecklistData) {
-    const [checklist] = await this.db
-      .insert(checklists)
-      .output(colunas)
-      .values(data)
-    if (!checklist) throw new Error('Insert em checklist não devolveu a linha')
-
-    // A primeira versão é criada pelo repositório de versões, já ATIVA
-    const versao = await this.versoesRepository.Findcreate({
-      checklistId: checklist.id,
-      numeroVersao: 1,
-      status: 'ATIVA',
-    })
-
-    return { checklist, versao }
+    return checklist
   }
 }

@@ -1,6 +1,7 @@
 import { AppError } from '../../shared/errors/app-error.js'
 
-// Sem sessão, sessão vencida ou usuário que não existe mais
+// No session cookie, or an expired / tampered token, or the user was removed
+// or deactivated after logging in.
 export class UnauthorizedError extends AppError {
   readonly statusCode = 401
   readonly code = 'UNAUTHORIZED'

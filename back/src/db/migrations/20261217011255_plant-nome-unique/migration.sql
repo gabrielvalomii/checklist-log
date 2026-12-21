@@ -1,1 +1,0 @@
-ALTER TABLE [plant] ADD CONSTRAINT [UQ_plant_nome] UNIQUE([nome]);

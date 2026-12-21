@@ -1,1 +1,0 @@
-ALTER TABLE [checklist_versao] ADD CONSTRAINT [checklist_versao_status_default] DEFAULT ('INATIVA') FOR [status];

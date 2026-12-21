@@ -1,30 +1,43 @@
 import { ChecklistNotFoundError } from '../../../_errors/checklist-errors/checklist-not-found-error.js'
+import { VersaoCodigoAlreadyExistsError } from '../../../_errors/versao-errors/versao-codigo-already-exists-error.js'
 import type { ChecklistsRepository } from '../../../repositories/checklists-repository.js'
-import type { VersoesRepository } from '../../../repositories/versoes-repository.js'
-import { ensureAdmin } from '../../auth/ensure-admin.js'
+import type { VersaoRepository } from '../../../repositories/versao-repository.js'
+import { assertAdmin } from '../../auth/assert-admin.js'
 import type { SessionUser } from '../../auth/session-user.js'
 
-// A versão nova já nasce ATIVA; a que estava ativa vira INATIVA
+interface CreateVersaoRequest {
+  user: SessionUser
+  checklistId: number
+  codigo: string
+  status: string
+}
+
+// Creates a new version of a checklist. Only CheckList administrators may do
+// it, and the code must be unique within the checklist.
 export class CreateVersao {
   constructor(
-    private readonly versoesRepository: VersoesRepository,
+    private readonly versaoRepository: VersaoRepository,
     private readonly checklistsRepository: ChecklistsRepository,
   ) {}
 
-  async execute(user: SessionUser, checklistId: number) {
-    ensureAdmin(user)
+  async execute({ user, checklistId, codigo }: CreateVersaoRequest) {
+    // May this person create? (403)
+    assertAdmin(user)
 
     const checklist = await this.checklistsRepository.findById(checklistId)
     if (!checklist) throw new ChecklistNotFoundError()
 
-    // O findMany vem da maior para a menor: a [0] é a última versão
-    const [ultima] = await this.versoesRepository.findMany(checklistId)
-    const numeroVersao = (ultima?.numeroVersao ?? 0) + 1
-
-    const versao = await this.versoesRepository.Findcreate({
+    // Does this checklist already have a version with this code? (409)
+    const existing = await this.versaoRepository.findByCodigo(
       checklistId,
-      numeroVersao,
-      status: 'ATIVA',
+      codigo,
+    )
+    if (existing) throw new VersaoCodigoAlreadyExistsError()
+
+    const versao = await this.versaoRepository.create({
+      checklistId,
+      codigo,
+      status: 'active',
     })
 
     return { versao }

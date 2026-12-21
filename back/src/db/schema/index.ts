@@ -1,137 +1,100 @@
 import { sql } from 'drizzle-orm'
-import {
-  bit,
-  datetime2,
-  int,
-  mssqlTable,
-  nvarchar,
-  unique,
-  uniqueIndex,
-  varchar,
-} from 'drizzle-orm/mssql-core'
+import { datetime2, int, mssqlSchema, nvarchar } from 'drizzle-orm/mssql-core'
+import { plants, users, workCenters } from '../core-schema.js'
 
-// Tabelas do banco (modelagem-banco-checklist.md). Depois de criar ou mudar
-// uma tabela: npm run db:generate e npm run db:migrate.
+// Tables OF THE CHECKLIST, in the [checklist] schema of the shared company
+// database. Master data shared by every app (countries, plants, work
+// centers, users) is NOT here: it lives in [core] (db/core-schema.ts,
+// read-only). CheckList tables point to it with FKs, e.g.
+// plantId: int('PlantId').references(() => plants.id), importing plants from
+// '../core-schema.js'.
 //
-// Textos fixos (perfil, status, tipo de resposta) são varchar validados pelo
-// Zod, não enum do banco: assim o schema funciona em qualquer banco.
+// The tables are created BY HAND (SQL generated with npm run db:generate,
+// reviewed and run by the database owner). Same naming as [core]:
+// PascalCase tables and columns (checklist.Item, Id, PlantId, Active), so
+// every column name is written explicitly: int('PlantId'), bit('Active').
+export const checklistSchema = mssqlSchema('checklist')
 
-export const plants = mssqlTable('plant', {
-  id: int('id').identity().primaryKey(),
-  nome: nvarchar('nome', { length: 100 }).notNull().unique('UQ_plant_nome'),
+// checklist.Sector: Segurança, Qualidade, Logística... of each plant.
+// Inserted by hand; the API only lists them.
+export const sectors = checklistSchema.table('Sector', {
+  id: int('Id').identity().primaryKey(),
+  plantId: int('PlantId')
+    .notNull()
+    .references(() => plants.id),
+  nome: nvarchar('Nome', { length: 100 }).notNull(),
 })
 
-export const setores = mssqlTable(
-  'setor',
-  {
-    id: int('id').identity().primaryKey(),
-    nome: nvarchar('nome', { length: 100 }).notNull(),
-    plantId: int('plant_id')
-      .notNull()
-      .references(() => plants.id),
-  },
-  // O mesmo nome pode existir em plantas diferentes, não na mesma
-  (t) => [unique('UQ_setor_plant_nome').on(t.plantId, t.nome)],
-)
-
-export const usuarios = mssqlTable('usuario', {
-  id: int('id').identity().primaryKey(),
-  nome: nvarchar('nome', { length: 150 }).notNull(),
-  matricula: varchar('matricula', { length: 20 })
+// checklist.Checklist: the checklists that can be filled in
+export const checklists = checklistSchema.table('Checklist', {
+  id: int('Id').identity().primaryKey(),
+  code: nvarchar('Code', { length: 20 }).notNull(),
+  nome: nvarchar('Nome', { length: 100 }).notNull(),
+  linha: nvarchar('Linha', { length: 100 }).notNull(),
+  sectorId: int('SectorId')
     .notNull()
-    .unique('UQ_usuario_matricula'),
-  // Nunca a senha: só o hash (shared/password.ts)
-  senhaHash: varchar('senha_hash', { length: 200 }).notNull(),
-  perfil: varchar('perfil', { length: 10 }).$type<'ADM' | 'USER'>().notNull(),
-  setorId: int('setor_id')
-    .notNull()
-    .references(() => setores.id),
+    .references(() => sectors.id),
 })
 
-export const checklists = mssqlTable('checklist', {
-  id: int('id').identity().primaryKey(),
-  codigo: varchar('codigo', { length: 30 })
-    .notNull()
-    .unique('UQ_checklist_codigo'),
-  nome: nvarchar('nome', { length: 150 }).notNull(),
-  setorId: int('setor_id')
-    .notNull()
-    .references(() => setores.id),
-})
-
-export const versoes = mssqlTable(
-  'checklist_versao',
-  {
-    id: int('id').identity().primaryKey(),
-    checklistId: int('checklist_id')
-      .notNull()
-      .references(() => checklists.id),
-    numeroVersao: int('numero_versao').notNull(),
-    status: varchar('status', { length: 20 })
-      .$type<'ATIVA' | 'INATIVA'>()
-      .notNull()
-      .default('INATIVA'),
-    criadoEm: datetime2('criado_em').notNull().default(sql`SYSUTCDATETIME()`),
-  },
-  (t) => [
-    unique('UQ_versao_checklist_numero').on(t.checklistId, t.numeroVersao),
-    // O banco garante: no máximo uma versão ATIVA por checklist
-    uniqueIndex('UX_versao_ativa')
-      .on(t.checklistId)
-      .where(sql`[status] = 'ATIVA'`),
-  ],
-)
-
-export const perguntas = mssqlTable(
-  'pergunta',
-  {
-    id: int('id').identity().primaryKey(),
-    versaoId: int('versao_id')
-      .notNull()
-      .references(() => versoes.id),
-    ordem: int('ordem').notNull(),
-    descricao: nvarchar('descricao', { length: 500 }).notNull(),
-    tipoResposta: varchar('tipo_resposta', { length: 20 }).notNull(),
-    obrigatoria: bit('obrigatoria').notNull().default(sql`1`),
-  },
-  (t) => [unique('UQ_pergunta_versao_ordem').on(t.versaoId, t.ordem)],
-)
-
-export const execucoes = mssqlTable('execucao', {
-  id: int('id').identity().primaryKey(),
-  usuarioId: int('usuario_id')
-    .notNull()
-    .references(() => usuarios.id),
-  // Atalho para filtrar: também dá para chegar ao checklist pela versão
-  checklistId: int('checklist_id')
+export const versao = checklistSchema.table('Versao', {
+  id: int('Id').identity().primaryKey(),
+  checklistId: int('ChecklistID')
     .notNull()
     .references(() => checklists.id),
-  versaoId: int('versao_id')
-    .notNull()
-    .references(() => versoes.id),
-  setorId: int('setor_id')
-    .notNull()
-    .references(() => setores.id),
-  dataExecucao: datetime2('data_execucao')
-    .notNull()
+  codigo: nvarchar('versao', { length: 20 }).notNull(),
+  status: nvarchar('Status', { length: 20 }).notNull().default(sql`'inactive'`),
+  CreadoEm: datetime2('CreadoEm', { mode: 'date' }).notNull()
     .default(sql`SYSUTCDATETIME()`),
 })
 
-export const respostas = mssqlTable(
-  'resposta',
-  {
-    id: int('id').identity().primaryKey(),
-    execucaoId: int('execucao_id')
-      .notNull()
-      .references(() => execucoes.id),
-    perguntaId: int('pergunta_id')
-      .notNull()
-      .references(() => perguntas.id),
-    valor: nvarchar('valor', { length: 500 }).notNull(),
-    observacao: nvarchar('observacao', { length: 1000 }),
-  },
-  // Uma resposta por pergunta em cada execução
-  (t) => [
-    unique('UQ_resposta_execucao_pergunta').on(t.execucaoId, t.perguntaId),
-  ],
-)
+export const perguntas = checklistSchema.table('Perguntas', {
+  id: int('Id').identity().primaryKey(),
+  //checklistId: int('ChecklistID').notNull().references(() => checklists.id),
+  versaoId: int('VersaoID')
+    .notNull()
+    .references(() => versao.id),
+  pergunta: nvarchar('Pergunta', { length: 100 }).notNull(),
+  descricao: nvarchar('Descricao', { length: 100 }),
+  ordem: int('Ordem').notNull(),
+})
+
+export const execucao = checklistSchema.table('Execucao', {
+  id: int('Id').identity().primaryKey(),
+  //checklistId: int('ChecklistID').notNull().references(() => checklists.id),
+  versaoId: int('VersaoID')
+    .notNull()
+    .references(() => versao.id),
+  dataExecucao: datetime2('DataExecucao', { mode: 'date' })
+    .notNull()
+    .default(sql`SYSUTCDATETIME()`),
+  userId: nvarchar('EmployeeNumber', { length: 6 })
+    .notNull()
+    .references(() => users.employeeNumber),
+  idsetor: int('IdSetor')
+    .notNull()
+    .references(() => workCenters.id),
+})
+
+export const respostas = checklistSchema.table('Respostas', {
+  id: int('Id').identity().primaryKey(),
+  execucaoId: int('ExecucaoID')
+    .notNull()
+    .references(() => execucao.id),
+  perguntaId: int('PerguntaID')
+    .notNull()
+    .references(() => perguntas.id),
+  resposta: nvarchar('Resposta', { length: 100 }).notNull(),
+  observacao: nvarchar('Observacao', { length: 100 }),
+})
+
+//export const plants = coreSchema.table('Plant', {
+//  id: int('Id').identity().primaryKey(),
+//  countryId: int('CountryId')
+//    .notNull()
+//    .references(() => countries.id),
+//  code: nvarchar('Code', { length: 20 }).notNull(),
+//  name: nvarchar('Name', { length: 100 }).notNull(),
+//  slug: nvarchar('Slug', { length: 50 }).notNull(),
+//  active: bit('Active').notNull().default(sql`1`),
+//  createdAt: datetime2('CreatedAt').notNull().default(sql`SYSUTCDATETIME()`),
+//})

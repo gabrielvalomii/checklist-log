@@ -1,15 +1,24 @@
-import { UnauthorizedError } from '../../../_errors/auth-errors/unauthorized-error.js'
-import type { UsuariosRepository } from '../../../repositories/usuarios-repository.js'
+import type { AccessRepository } from '../../../repositories/access-repository.js'
+import { toSessionUser } from '../session-user.js'
 
-// Relê o usuário a cada request: perfil e setor mudados no banco valem na hora
+interface GetAuthenticatedUserUseCaseRequest {
+  // Both from the session token
+  employeeNumber: string
+  name: string
+}
+
+// Loads the person behind a session on every protected request. Reading the
+// portal roles instead of trusting the token means giving or removing ADMIN
+// applies on the next request (after the access cache), without waiting for
+// the session to expire. Without a role the person is a USER: a valid
+// company login is enough to use the CheckList.
 export class GetAuthenticatedUser {
-  constructor(private readonly usuariosRepository: UsuariosRepository) {}
+  constructor(private readonly accessRepository: AccessRepository) {}
 
-  async execute(usuarioId: number) {
-    const user = await this.usuariosRepository.findById(usuarioId)
+  async execute({ employeeNumber, name }: GetAuthenticatedUserUseCaseRequest) {
+    const portalRoles =
+      await this.accessRepository.findActiveRoles(employeeNumber)
 
-    if (!user) throw new UnauthorizedError()
-
-    return { user }
+    return { user: toSessionUser({ employeeNumber, name, portalRoles }) }
   }
 }
