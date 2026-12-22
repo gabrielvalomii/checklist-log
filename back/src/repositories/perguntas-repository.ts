@@ -14,7 +14,7 @@ export interface CreatePerguntasData {
 }
 
 export interface PerguntasRepository {
-  findMany(): Promise<perguntas[]>
+  findMany(versaoId: number): Promise<perguntas[]>
   findById(id: number): Promise<perguntas | null>
   create(data: CreatePerguntasData): Promise<perguntas>
 }

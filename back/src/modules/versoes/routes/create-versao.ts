@@ -3,7 +3,6 @@ import { errorResponseSchema } from '../../../shared/http/error-schemas.js'
 import type { RequireAuth } from '../../auth/hooks/require-auth.js'
 import {
   checklistParamsSchema,
-  createVersaoBodySchema,
   createVersaoResponseSchema,
 } from '../schemas.js'
 import type { CreateVersao } from '../use-cases/create-versao.js'
@@ -26,10 +25,9 @@ export const createVersaoRoute: FastifyPluginAsyncZod<
         tags: ['Versoes'],
         summary: 'Create a version of a checklist',
         description:
-          'Only CheckList administrators. The code must be unique within the checklist.',
+          'Only CheckList administrators. The code is the highest version + 1 (1, 2, 3...).',
         security: [{ cookieAuth: [] }],
         params: checklistParamsSchema,
-        body: createVersaoBodySchema,
         response: {
           201: createVersaoResponseSchema,
           400: errorResponseSchema,
@@ -40,14 +38,13 @@ export const createVersaoRoute: FastifyPluginAsyncZod<
       },
     },
     async (request, reply) => {
-      // Já validados pelo zod: checklistId é number, codigo e status são texto
+      // Já validado pelo zod: checklistId é number. Não há body: o código
+      // da versão é calculado no use case
       const { checklistId } = request.params
-      const { codigo } = request.body
 
       const { versao } = await createVersao.execute({
         user: request.user,
         checklistId,
-        codigo,
         status: 'active',
       })
 

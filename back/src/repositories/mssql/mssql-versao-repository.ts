@@ -20,7 +20,7 @@ export class MssqlVersaoRepository implements VersaoRepository {
 
     return Versao ?? null
   }
-  async findByCodigo(checklistId: number, codigo: string) {
+  async findByCodigo(checklistId: number, codigo: number) {
     const [Versao] = await this.db
       .select()
       .from(versao)

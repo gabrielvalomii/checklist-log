@@ -43,7 +43,7 @@ export class CreateChecklist {
 
     const versao = await this.versaoRepository.create({
       checklistId: checklist.id,
-      codigo: '1.0',
+      codigo: 1,
       status: 'active',
     })
 

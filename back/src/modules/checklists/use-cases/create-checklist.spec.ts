@@ -60,7 +60,7 @@ describe('CreateChecklist', () => {
     expect(versao).toEqual({
       id: 1,
       checklistId: checklist.id,
-      codigo: '1.0',
+      codigo: 1,
       status: 'active',
     })
     expect(versaoRepository.items).toHaveLength(1)

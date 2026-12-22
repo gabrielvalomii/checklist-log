@@ -8,15 +8,17 @@ import type {
 export class InMemoryVersaoRepository implements VersaoRepository {
   public items: versao[] = []
 
-  async findMany() {
-    return [...this.items].sort((a, b) => a.codigo.localeCompare(b.codigo))
+  async findMany(checklistId: number) {
+    return this.items
+      .filter((v) => v.checklistId === checklistId)
+      .sort((a, b) => a.codigo - b.codigo)
   }
 
   async findById(id: number) {
     return this.items.find((v) => v.id === id) ?? null
   }
 
-  async findByCodigo(checklistId: number, codigo: string) {
+  async findByCodigo(checklistId: number, codigo: number) {
     return (
       this.items.find(
         (v) => v.checklistId === checklistId && v.codigo === codigo,
@@ -25,6 +27,13 @@ export class InMemoryVersaoRepository implements VersaoRepository {
   }
 
   async create(data: CreateVersaoData) {
+    // Igual ao mssql: a nova ativa desativa a que estava ativa no checklist
+    if (data.status === 'active') {
+      for (const v of this.items) {
+        if (v.checklistId === data.checklistId) v.status = 'inactive'
+      }
+    }
+
     // Same default as the Status column in checklist.Versao
     const created: versao = {
       id: this.items.length + 1,

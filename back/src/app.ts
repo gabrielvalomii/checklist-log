@@ -18,6 +18,7 @@ import { healthRoutes } from './modules/health/routes.js'
 import { getPlantsRoute } from './modules/plants/routes/get-plants.js'
 import { getSectorsRoute } from './modules/sectors/routes/get-sectors.js'
 import { createVersaoRoute } from './modules/versoes/routes/create-versao.js'
+import { getVersoesRoute } from './modules/versoes/routes/get-versoes.js'
 import { registerDocs } from './shared/http/docs.js'
 import { errorHandler, notFoundHandler } from './shared/http/error-handler.js'
 import { createRequireAllowedOrigin } from './shared/http/require-allowed-origin.js'
@@ -110,6 +111,10 @@ export async function buildApp({
   })
   await app.register(createVersaoRoute, {
     createVersao: container.createVersao,
+    requireAuth,
+  })
+  await app.register(getVersoesRoute, {
+    getVersoes: container.getVersoes,
     requireAuth,
   })
 

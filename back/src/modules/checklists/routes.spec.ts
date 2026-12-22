@@ -46,7 +46,7 @@ describe('checklists routes', () => {
     expect(response.json().versao).toEqual({
       id: 1,
       checklistId: 1,
-      codigo: '1.0',
+      codigo: 1,
       status: 'active',
     })
   })

@@ -19,8 +19,8 @@ export const versaoResponseSchema = z
   .object({
     id: z.number().int(),
     checklistId: z.number().int(),
-    codigo: z.string(),
-    //status: z.string(),
+    codigo: z.number().int(),
+    status: z.string(),
   })
   .meta({ id: 'Versao' })
 
@@ -30,13 +30,6 @@ export const getVersoesResponseSchema = z.object({
 
 export const getVersaoResponseSchema = z.object({
   versao: versaoResponseSchema,
-})
-
-// O checklistId vem da URL, não do corpo. Limites seguem as colunas:
-// versao nvarchar(20), Status nvarchar(20)
-export const createVersaoBodySchema = z.object({
-  codigo: z.string().trim().min(1).max(20),
-  //status: z.string().trim().min(1).max(20),
 })
 
 export const createVersaoResponseSchema = z.object({

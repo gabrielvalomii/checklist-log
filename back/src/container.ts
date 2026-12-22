@@ -6,6 +6,7 @@ import { GetChecklists } from './modules/checklists/use-cases/get-checklists.js'
 import { GetPlants } from './modules/plants/use-cases/get-plants.js'
 import { GetSectors } from './modules/sectors/use-cases/get-sectors.js'
 import { CreateVersao } from './modules/versoes/use-cases/create-versao.js'
+import { GetVersoes } from './modules/versoes/use-cases/get-versao.js'
 import {
   ActiveDirectoryAuthProvider,
   type ActiveDirectoryConfig,
@@ -130,6 +131,7 @@ export function createUseCases({
       sectorsRepository,
     ),
     createVersao: new CreateVersao(versaoRepository, checklistsRepository),
+    getVersoes: new GetVersoes(versaoRepository, checklistsRepository),
   }
 }
 

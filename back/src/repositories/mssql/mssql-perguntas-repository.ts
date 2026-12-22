@@ -9,8 +9,8 @@ import type {
 export class MssqlPerguntasRepository implements PerguntasRepository {
   constructor(private readonly db: Database) {}
 
-  async findMany() {
-    return this.db.select().from(perguntas).orderBy(asc(perguntas.ordem))
+  async findMany(versaoId: number) {
+    return this.db.select().from(perguntas).where(eq(perguntas.versaoId, versaoId)).orderBy(asc(perguntas.ordem))
   }
 
   async findById(id: number) {

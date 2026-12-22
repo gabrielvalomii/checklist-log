@@ -1,6 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import { AdminOnlyError } from '../../../_errors/auth-errors/admin-only-error.js'
-import { VersaoCodigoAlreadyExistsError } from '../../../_errors/versao-errors/versao-codigo-already-exists-error.js'
 import { InMemoryChecklistsRepository } from '../../../repositories/in-memory/in-memory-checklists-repository.js'
 import { InMemoryVersaoRepository } from '../../../repositories/in-memory/in-memory-versao-repository.js'
 import type { SessionUser } from '../../auth/session-user.js'
@@ -44,91 +43,70 @@ describe('CreateVersao', () => {
     })
   })
 
-  it('creates a version of the checklist', async () => {
+  it('creates version 1 when the checklist has none', async () => {
     const { versao } = await sut.execute({
       user: admin,
       checklistId: 1,
-      codigo: '2.0',
       status: 'active',
     })
 
     expect(versao).toEqual({
       id: 1,
       checklistId: 1,
-      codigo: '2.0',
+      codigo: 1,
       status: 'active',
     })
-    expect(versaoRepository.items).toHaveLength(1)
   })
 
-  it('lets a checklist have several versions', async () => {
-    await sut.execute({
+  it('creates the next code from the highest version', async () => {
+    await versaoRepository.create({ checklistId: 1, codigo: 1 })
+    await versaoRepository.create({ checklistId: 1, codigo: 2 })
+
+    const { versao } = await sut.execute({
       user: admin,
       checklistId: 1,
-      codigo: '1.0',
-      status: 'active',
-    })
-    await sut.execute({
-      user: admin,
-      checklistId: 1,
-      codigo: '2.0',
       status: 'active',
     })
 
-    expect(versaoRepository.items.map((v) => v.codigo)).toEqual(['1.0', '2.0'])
+    expect(versao.codigo).toBe(3)
+  })
+
+  it('after version 9 comes version 10, then 11', async () => {
+    await versaoRepository.create({ checklistId: 1, codigo: 9 })
+    await versaoRepository.create({ checklistId: 1, codigo: 10 })
+
+    const { versao } = await sut.execute({
+      user: admin,
+      checklistId: 1,
+      status: 'active',
+    })
+
+    expect(versao.codigo).toBe(11)
+  })
+
+  it('counts the versions of each checklist separately', async () => {
+    await versaoRepository.create({ checklistId: 1, codigo: 1 })
+    await versaoRepository.create({ checklistId: 1, codigo: 2 })
+
+    const { versao } = await sut.execute({
+      user: admin,
+      checklistId: 2,
+      status: 'active',
+    })
+
+    expect(versao.codigo).toBe(1)
   })
 
   it('refuses a person who is not ADMIN', async () => {
     await expect(
-      sut.execute({ user, checklistId: 1, codigo: '2.0', status: 'active' }),
+      sut.execute({ user, checklistId: 1, status: 'active' }),
     ).rejects.toBeInstanceOf(AdminOnlyError)
     expect(versaoRepository.items).toHaveLength(0)
   })
 
-  it('refuses a code already used in the same checklist', async () => {
-    await sut.execute({
-      user: admin,
-      checklistId: 1,
-      codigo: '1.0',
-      status: 'active',
-    })
-
-    await expect(
-      sut.execute({
-        user: admin,
-        checklistId: 1,
-        codigo: '1.0',
-        status: 'active',
-      }),
-    ).rejects.toBeInstanceOf(VersaoCodigoAlreadyExistsError)
-    expect(versaoRepository.items).toHaveLength(1)
-  })
-
-  it('accepts the same code in another checklist', async () => {
-    await sut.execute({
-      user: admin,
-      checklistId: 1,
-      codigo: '1.0',
-      status: 'active',
-    })
-    await sut.execute({
-      user: admin,
-      checklistId: 2,
-      codigo: '1.0',
-      status: 'active',
-    })
-
-    expect(versaoRepository.items).toHaveLength(2)
-  })
-
   it('answers 404 when the checklist does not exist', async () => {
     await expect(
-      sut.execute({
-        user: admin,
-        checklistId: 999,
-        codigo: '1.0',
-        status: 'active',
-      }),
+      sut.execute({ user: admin, checklistId: 999, status: 'active' }),
     ).rejects.toMatchObject({ statusCode: 404 })
     expect(versaoRepository.items).toHaveLength(0)
   })

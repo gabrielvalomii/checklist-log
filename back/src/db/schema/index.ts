@@ -41,7 +41,7 @@ export const versao = checklistSchema.table('Versao', {
   checklistId: int('ChecklistID')
     .notNull()
     .references(() => checklists.id),
-  codigo: nvarchar('versao', { length: 20 }).notNull(),
+  codigo: int('versao').notNull(),
   status: nvarchar('Status', { length: 20 }).notNull().default(sql`'inactive'`),
   CreadoEm: datetime2('CreadoEm', { mode: 'date' }).notNull()
     .default(sql`SYSUTCDATETIME()`),

@@ -23,26 +23,5 @@ services:
       - mssql-data:/var/opt/mssql
     restart: unless-stopped
 
-  mssql-init:
-    # Mesma imagem do banco: ja traz o sqlcmd em /opt/mssql-tools18
-    image: mcr.microsoft.com/mssql/server:2022-latest
-    depends_on:
-      - mssql
-    environment:
-      MSSQL_SA_PASSWORD: ${MSSQL_SA_PASSWORD}
-      DB_USER_PASSWORD: ${DB_PASSWORD}
-    volumes:
-      - ./docker/mssql/init.sql:/scripts/init.sql:ro
-    entrypoint:
-      - /bin/bash
-      - -c
-      - |
-        for i in $$(seq 1 60); do
-          /opt/mssql-tools18/bin/sqlcmd -S mssql -U sa -P "$$MSSQL_SA_PASSWORD" -C -b -v DB_PASSWORD="$$DB_USER_PASSWORD" -i /scripts/init.sql && echo "Banco local pronto" && exit 0
-          sleep 2
-        done
-        echo "SQL Server nao respondeu a tempo" && exit 1
-    restart: "no"
-
 volumes:
   mssql-data:
