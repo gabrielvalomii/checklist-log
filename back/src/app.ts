@@ -13,12 +13,15 @@ import type { Container } from './container.js'
 import { createRequireAuth } from './modules/auth/hooks/require-auth.js'
 import { authRoutes } from './modules/auth/routes.js'
 import { createChecklistRoute } from './modules/checklists/routes/create-checklist.js'
+import { getChecklistRoute } from './modules/checklists/routes/get-checklist.js'
 import { getChecklistsRoute } from './modules/checklists/routes/get-checklists.js'
+import { updateChecklistRoute } from './modules/checklists/routes/update-checklist.js'
+import { createExecucaoRoute } from './modules/execucoes/routes/create-execucao.js'
+import { getExecucaoRoute } from './modules/execucoes/routes/get-execucao.js'
+import { getExecucoesRoute } from './modules/execucoes/routes/get-execucoes.js'
 import { healthRoutes } from './modules/health/routes.js'
 import { getPlantsRoute } from './modules/plants/routes/get-plants.js'
 import { getSectorsRoute } from './modules/sectors/routes/get-sectors.js'
-import { createVersaoRoute } from './modules/versoes/routes/create-versao.js'
-import { getVersoesRoute } from './modules/versoes/routes/get-versoes.js'
 import { registerDocs } from './shared/http/docs.js'
 import { errorHandler, notFoundHandler } from './shared/http/error-handler.js'
 import { createRequireAllowedOrigin } from './shared/http/require-allowed-origin.js'
@@ -109,12 +112,24 @@ export async function buildApp({
     createChecklist: container.createChecklist,
     requireAuth,
   })
-  await app.register(createVersaoRoute, {
-    createVersao: container.createVersao,
+  await app.register(getChecklistRoute, {
+    getChecklist: container.getChecklist,
     requireAuth,
   })
-  await app.register(getVersoesRoute, {
-    getVersoes: container.getVersoes,
+  await app.register(updateChecklistRoute, {
+    updateChecklist: container.updateChecklist,
+    requireAuth,
+  })
+  await app.register(createExecucaoRoute, {
+    createExecucao: container.createExecucao,
+    requireAuth,
+  })
+  await app.register(getExecucoesRoute, {
+    getExecucoes: container.getExecucoes,
+    requireAuth,
+  })
+  await app.register(getExecucaoRoute, {
+    getExecucao: container.getExecucao,
     requireAuth,
   })
 

@@ -13,16 +13,18 @@ describe('GetChecklists', () => {
 
   it('returns the checklists of the sector ordered by name', async () => {
     await checklistsRepository.create({
-      code: 'S-1',
       nome: 'Vida',
-      linha: 'ENN1 L1',
       sectorId: 1,
+      tipoInspecao: 'MENSAL',
+      linha: 'ENN1 L1',
+      titulos: [],
     })
     await checklistsRepository.create({
-      code: 'S-2',
       nome: 'EPI',
-      linha: 'ENN1 L1',
       sectorId: 1,
+      tipoInspecao: 'MENSAL',
+      linha: 'ENN1 L1',
+      titulos: [],
     })
 
     const { checklists } = await sut.execute(1)
@@ -32,21 +34,23 @@ describe('GetChecklists', () => {
 
   it('leaves out checklists of other sectors', async () => {
     await checklistsRepository.create({
-      code: 'S-1',
       nome: 'Vida',
-      linha: 'ENN1 L1',
       sectorId: 1,
+      tipoInspecao: 'MENSAL',
+      linha: 'ENN1 L1',
+      titulos: [],
     })
     await checklistsRepository.create({
-      code: 'Q-1',
       nome: 'Inspeção',
-      linha: 'ENN1 L1',
       sectorId: 2,
+      tipoInspecao: 'MENSAL',
+      linha: 'ENN1 L1',
+      titulos: [],
     })
 
     const { checklists } = await sut.execute(2)
 
-    expect(checklists.map((c) => c.code)).toEqual(['Q-1'])
+    expect(checklists.map((c) => c.nome)).toEqual(['Inspeção'])
   })
 
   it('returns an empty list when the sector has none', async () => {

@@ -1,6 +1,6 @@
 import { sql } from 'drizzle-orm'
 import { datetime2, int, mssqlSchema, nvarchar } from 'drizzle-orm/mssql-core'
-import { plants, users, workCenters } from '../core-schema.js'
+import { plants } from '../core-schema.js'
 
 // Tables OF THE CHECKLIST, in the [checklist] schema of the shared company
 // database. Master data shared by every app (countries, plants, work
@@ -28,63 +28,66 @@ export const sectors = checklistSchema.table('Sector', {
 // checklist.Checklist: the checklists that can be filled in
 export const checklists = checklistSchema.table('Checklist', {
   id: int('Id').identity().primaryKey(),
-  code: nvarchar('Code', { length: 20 }).notNull(),
   nome: nvarchar('Nome', { length: 100 }).notNull(),
-  linha: nvarchar('Linha', { length: 100 }).notNull(),
   sectorId: int('SectorId')
     .notNull()
     .references(() => sectors.id),
+  // SEMANAL, MENSAL, ANUAL or POS_IMPACTO (the API only accepts these)
+  tipoInspecao: nvarchar('TipoInspecao', { length: 20 }).notNull(),
+  linha: nvarchar('Linha', { length: 100 }).notNull(),
 })
 
-export const versao = checklistSchema.table('Versao', {
+// checklist.Titulos: the titles of each checklist ("Cabeça", "Mãos"...).
+// Versao: when the checklist is edited, a new set of titles is created with
+// Versao + 1. The active version is the highest one.
+export const titulos = checklistSchema.table('Titulos', {
   id: int('Id').identity().primaryKey(),
-  checklistId: int('ChecklistID')
+  checklistId: int('ChecklistId')
     .notNull()
     .references(() => checklists.id),
-  codigo: int('versao').notNull(),
-  status: nvarchar('Status', { length: 20 }).notNull().default(sql`'inactive'`),
-  CreadoEm: datetime2('CreadoEm', { mode: 'date' }).notNull()
-    .default(sql`SYSUTCDATETIME()`),
+  nome: nvarchar('Nome', { length: 150 }).notNull(),
+  versao: int('Versao').notNull(),
 })
 
+// checklist.Perguntas: the questions of each title
 export const perguntas = checklistSchema.table('Perguntas', {
   id: int('Id').identity().primaryKey(),
-  //checklistId: int('ChecklistID').notNull().references(() => checklists.id),
-  versaoId: int('VersaoID')
+  tituloId: int('TituloId')
     .notNull()
-    .references(() => versao.id),
+    .references(() => titulos.id),
   pergunta: nvarchar('Pergunta', { length: 100 }).notNull(),
-  descricao: nvarchar('Descricao', { length: 100 }),
-  ordem: int('Ordem').notNull(),
+  descricao: nvarchar('Descricao', { length: 300 }), // optional (NULL)
 })
 
-export const execucao = checklistSchema.table('Execucao', {
+// checklist.Execucao: one filled-in sheet of a checklist. Versao: the version
+// that was answered, so the history always shows the exact questions
+export const execucoes = checklistSchema.table('Execucao', {
   id: int('Id').identity().primaryKey(),
-  //checklistId: int('ChecklistID').notNull().references(() => checklists.id),
-  versaoId: int('VersaoID')
+  checklistId: int('ChecklistId')
     .notNull()
-    .references(() => versao.id),
-  dataExecucao: datetime2('DataExecucao', { mode: 'date' })
+    .references(() => checklists.id),
+  versao: int('Versao').notNull(),
+  // Typed on the tablet: the app may be shared, so it is not the login
+  inspetorResponsavel: nvarchar('InspetorResponsavel', {
+    length: 100,
+  }).notNull(),
+  dataExecucao: datetime2('DataExecucao')
     .notNull()
     .default(sql`SYSUTCDATETIME()`),
-  userId: nvarchar('EmployeeNumber', { length: 6 })
-    .notNull()
-    .references(() => users.employeeNumber),
-  idsetor: int('IdSetor')
-    .notNull()
-    .references(() => workCenters.id),
 })
 
+// checklist.Respostas: the answer to each question of a sheet
 export const respostas = checklistSchema.table('Respostas', {
   id: int('Id').identity().primaryKey(),
-  execucaoId: int('ExecucaoID')
+  execucaoId: int('ExecucaoId')
     .notNull()
-    .references(() => execucao.id),
-  perguntaId: int('PerguntaID')
+    .references(() => execucoes.id),
+  perguntaId: int('PerguntaId')
     .notNull()
     .references(() => perguntas.id),
-  resposta: nvarchar('Resposta', { length: 100 }).notNull(),
-  observacao: nvarchar('Observacao', { length: 100 }),
+  // C (conforme), NC (não conforme) or NA (não se aplica)
+  resposta: nvarchar('Resposta', { length: 2 }).notNull(),
+  observacao: nvarchar('Observacao', { length: 300 }), // optional (NULL)
 })
 
 //export const plants = coreSchema.table('Plant', {

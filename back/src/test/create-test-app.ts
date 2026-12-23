@@ -3,10 +3,13 @@ import { createUseCases } from '../container.js'
 import { FakeAuthProvider } from '../providers/auth/in-memory/fake-auth-provider.js'
 import { InMemoryAccessRepository } from '../repositories/in-memory/in-memory-access-repository.js'
 import { InMemoryChecklistsRepository } from '../repositories/in-memory/in-memory-checklists-repository.js'
+import { InMemoryExecucoesRepository } from '../repositories/in-memory/in-memory-execucoes-repository.js'
+import { InMemoryPerguntasRepository } from '../repositories/in-memory/in-memory-perguntas-repository.js'
 import { InMemoryPlantsRepository } from '../repositories/in-memory/in-memory-plants-repository.js'
+import { InMemoryRespostasRepository } from '../repositories/in-memory/in-memory-respostas-repository.js'
 import { InMemorySectorsRepository } from '../repositories/in-memory/in-memory-sectors-repository.js'
+import { InMemoryTitulosRepository } from '../repositories/in-memory/in-memory-titulos-repository.js'
 import { InMemoryUsersRepository } from '../repositories/in-memory/in-memory-users-repository.js'
-import { InMemoryVersaoRepository } from '../repositories/in-memory/in-memory-versao-repository.js'
 
 // Helper for HTTP-level tests: the real app (routes, hooks, JWT, cookies) over
 // in-memory repositories and a fake MyHD. People: 1001 (ADMIN in the portal)
@@ -56,9 +59,22 @@ export async function createTestApp({ docsEnabled = false } = {}) {
   const plantsRepository = new InMemoryPlantsRepository()
   plantsRepository.create({ name: 'Campo Largo', slug: 'campo-largo' })
   plantsRepository.create({ name: 'Osasco', slug: 'osasco' })
-  const checklistsRepository = new InMemoryChecklistsRepository()
-  const versaoRepository = new InMemoryVersaoRepository()
   const sectorsRepository = new InMemorySectorsRepository()
+  const titulosRepository = new InMemoryTitulosRepository()
+  const perguntasRepository = new InMemoryPerguntasRepository()
+  // The checklist create saves its titles and questions here too
+  const checklistsRepository = new InMemoryChecklistsRepository(
+    titulosRepository,
+    perguntasRepository,
+  )
+  // The answers read the titles and questions; executions save answers here
+  const respostasRepository = new InMemoryRespostasRepository(
+    titulosRepository,
+    perguntasRepository,
+  )
+  const execucoesRepository = new InMemoryExecucoesRepository(
+    respostasRepository,
+  )
 
   const app = await buildApp({
     container: createUseCases({
@@ -68,8 +84,11 @@ export async function createTestApp({ docsEnabled = false } = {}) {
       accessRepository,
       plantsRepository,
       checklistsRepository,
-      versaoRepository,
       sectorsRepository,
+      titulosRepository,
+      perguntasRepository,
+      execucoesRepository,
+      respostasRepository,
     }),
     session: {
       jwtSecret: 'a'.repeat(32),
@@ -106,7 +125,10 @@ export async function createTestApp({ docsEnabled = false } = {}) {
     usersRepository,
     plantsRepository,
     checklistsRepository,
-    versaoRepository,
     sectorsRepository,
+    titulosRepository,
+    perguntasRepository,
+    execucoesRepository,
+    respostasRepository,
   }
 }

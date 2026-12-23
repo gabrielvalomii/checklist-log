@@ -1,13 +1,7 @@
-import { and, asc, eq, like, or } from 'drizzle-orm'
+import { eq } from 'drizzle-orm'
 import { users } from '../../db/core-schema.js'
 import type { Database } from '../../db/index.js'
 import type { CreateUserData, UsersRepository } from '../users-repository.js'
-
-// In a LIKE pattern %, _ and [ are wildcards: wrapped in [] they are just
-// text, so someone typing "50%" searches for "50%"
-function escapeLike(text: string) {
-  return text.replace(/[%_[]/g, (char) => `[${char}]`)
-}
 
 // SQL Server error numbers for a duplicate: 2627 = PRIMARY KEY / UNIQUE
 // constraint (PK_User), 2601 = unique index (UX_User_Email).
@@ -41,33 +35,6 @@ export class MssqlUsersRepository implements UsersRepository {
       .where(eq(users.employeeNumber, employeeNumber))
 
     return user ?? null
-  }
-
-  async searchActive(term: string, limit: number) {
-    const text = term.trim()
-    const digits = /^\d+$/.test(text) ? text.replace(/^0+/, '') : null
-
-    return this.db
-      .select({
-        employeeNumber: users.employeeNumber,
-        name: users.name,
-        email: users.email,
-        active: users.active,
-      })
-      .from(users)
-      .where(
-        and(
-          eq(users.active, true),
-          or(
-            // The column collation ignores case and accents (Joao = João)
-            like(users.name, `%${escapeLike(text)}%`),
-            digits ? like(users.employeeNumber, `${digits}%`) : undefined,
-          ),
-        ),
-      )
-      .orderBy(asc(users.name))
-      .offset(0)
-      .fetch(limit)
   }
 
   async createIfMissing({ employeeNumber, name, email }: CreateUserData) {

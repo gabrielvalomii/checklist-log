@@ -2,11 +2,14 @@ import type { Database } from './db/index.js'
 import { Authenticate } from './modules/auth/use-cases/authenticate.js'
 import { GetAuthenticatedUser } from './modules/auth/use-cases/get-authenticated-user.js'
 import { CreateChecklist } from './modules/checklists/use-cases/create-checklist.js'
+import { GetChecklist } from './modules/checklists/use-cases/get-checklist.js'
 import { GetChecklists } from './modules/checklists/use-cases/get-checklists.js'
+import { UpdateChecklist } from './modules/checklists/use-cases/update-checklist.js'
+import { CreateExecucao } from './modules/execucoes/use-cases/create-execucao.js'
+import { GetExecucao } from './modules/execucoes/use-cases/get-execucao.js'
+import { GetExecucoes } from './modules/execucoes/use-cases/get-execucoes.js'
 import { GetPlants } from './modules/plants/use-cases/get-plants.js'
 import { GetSectors } from './modules/sectors/use-cases/get-sectors.js'
-import { CreateVersao } from './modules/versoes/use-cases/create-versao.js'
-import { GetVersoes } from './modules/versoes/use-cases/get-versao.js'
 import {
   ActiveDirectoryAuthProvider,
   type ActiveDirectoryConfig,
@@ -21,16 +24,22 @@ import { NotConfiguredAuthProvider } from './providers/auth/not-configured-auth-
 import type { AccessRepository } from './repositories/access-repository.js'
 import { CachedAccessRepository } from './repositories/cached-access-repository.js'
 import type { ChecklistsRepository } from './repositories/checklists-repository.js'
+import type { ExecucoesRepository } from './repositories/execucoes-repository.js'
 import { MssqlAccessRepository } from './repositories/mssql/mssql-access-repository.js'
 import { MssqlChecklistsRepository } from './repositories/mssql/mssql-checklists-repository.js'
+import { MssqlExecucoesRepository } from './repositories/mssql/mssql-execucoes-repository.js'
+import { MssqlPerguntasRepository } from './repositories/mssql/mssql-perguntas-repository.js'
 import { MssqlPlantsRepository } from './repositories/mssql/mssql-plants-repository.js'
+import { MssqlRespostasRepository } from './repositories/mssql/mssql-respostas-repository.js'
 import { MssqlSectorsRepository } from './repositories/mssql/mssql-sectors-repository.js'
+import { MssqlTitulosRepository } from './repositories/mssql/mssql-titulos-repository.js'
 import { MssqlUsersRepository } from './repositories/mssql/mssql-users-repository.js'
-import { MssqlVersaoRepository } from './repositories/mssql/mssql-versao-repository.js'
+import type { PerguntasRepository } from './repositories/perguntas-repository.js'
 import type { PlantsRepository } from './repositories/plants-repository.js'
+import type { RespostasRepository } from './repositories/respostas-repository.js'
 import type { SectorsRepository } from './repositories/sectors-repository.js'
+import type { TitulosRepository } from './repositories/titulos-repository.js'
 import type { UsersRepository } from './repositories/users-repository.js'
-import type { VersaoRepository } from './repositories/versao-repository.js'
 
 export interface ContainerConfig {
   // app_id do CheckList em portal.App (PORTAL_APP_ID): who is ADMIN and
@@ -73,8 +82,11 @@ export function createContainer(db: Database, config: ContainerConfig) {
     ),
     plantsRepository: new MssqlPlantsRepository(db, config.portalAppId),
     checklistsRepository: new MssqlChecklistsRepository(db),
-    versaoRepository: new MssqlVersaoRepository(db),
     sectorsRepository: new MssqlSectorsRepository(db),
+    titulosRepository: new MssqlTitulosRepository(db),
+    perguntasRepository: new MssqlPerguntasRepository(db),
+    execucoesRepository: new MssqlExecucoesRepository(db),
+    respostasRepository: new MssqlRespostasRepository(db),
   })
 }
 
@@ -89,8 +101,11 @@ interface Dependencies {
   sessionAccessRepository?: AccessRepository
   plantsRepository: PlantsRepository
   checklistsRepository: ChecklistsRepository
-  versaoRepository: VersaoRepository
   sectorsRepository: SectorsRepository
+  titulosRepository: TitulosRepository
+  perguntasRepository: PerguntasRepository
+  execucoesRepository: ExecucoesRepository
+  respostasRepository: RespostasRepository
 }
 
 // Separate from createContainer so tests can build the same container with
@@ -104,8 +119,11 @@ export function createUseCases({
   sessionAccessRepository = accessRepository,
   plantsRepository,
   checklistsRepository,
-  versaoRepository,
   sectorsRepository,
+  titulosRepository,
+  perguntasRepository,
+  execucoesRepository,
+  respostasRepository,
 }: Dependencies) {
   return {
     // Login reads the portal directly (no cache): it always sees the
@@ -125,13 +143,29 @@ export function createUseCases({
     getPlants: new GetPlants(plantsRepository),
     getSectors: new GetSectors(sectorsRepository),
     getChecklists: new GetChecklists(checklistsRepository),
+    getChecklist: new GetChecklist(
+      checklistsRepository,
+      titulosRepository,
+      perguntasRepository,
+    ),
     createChecklist: new CreateChecklist(
       checklistsRepository,
-      versaoRepository,
       sectorsRepository,
     ),
-    createVersao: new CreateVersao(versaoRepository, checklistsRepository),
-    getVersoes: new GetVersoes(versaoRepository, checklistsRepository),
+    updateChecklist: new UpdateChecklist(
+      checklistsRepository,
+      sectorsRepository,
+      titulosRepository,
+      execucoesRepository,
+    ),
+    createExecucao: new CreateExecucao(
+      checklistsRepository,
+      titulosRepository,
+      perguntasRepository,
+      execucoesRepository,
+    ),
+    getExecucoes: new GetExecucoes(checklistsRepository, execucoesRepository),
+    getExecucao: new GetExecucao(execucoesRepository, respostasRepository),
   }
 }
 

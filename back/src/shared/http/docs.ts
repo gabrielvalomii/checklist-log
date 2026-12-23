@@ -60,8 +60,9 @@ export async function registerDocs(
           description: 'Cadastro de checklists.',
         },
         {
-          name: 'Versoes',
-          description: 'Versões de cada checklist.',
+          name: 'Execucoes',
+          description:
+            'Checklists respondidos (C, NC, NA) e o histórico de cada um.',
         },
       ],
       // Protected routes declare `security: [{ cookieAuth: [] }]`.

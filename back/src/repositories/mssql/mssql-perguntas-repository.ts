@@ -1,33 +1,19 @@
-import { asc, eq } from 'drizzle-orm'
+import { asc, inArray } from 'drizzle-orm'
 import type { Database } from '../../db/index.js'
 import { perguntas } from '../../db/schema/index.js'
-import type {
-  CreatePerguntasData,
-  PerguntasRepository,
-} from '../perguntas-repository.js'
+import type { PerguntasRepository } from '../perguntas-repository.js'
 
 export class MssqlPerguntasRepository implements PerguntasRepository {
   constructor(private readonly db: Database) {}
 
-  async findMany(versaoId: number) {
-    return this.db.select().from(perguntas).where(eq(perguntas.versaoId, versaoId)).orderBy(asc(perguntas.ordem))
-  }
+  async findManyByTitulos(tituloIds: number[]) {
+    // WHERE TituloId IN () is invalid SQL: no title, no question
+    if (tituloIds.length === 0) return []
 
-  async findById(id: number) {
-    const [pergunta] = await this.db
+    return this.db
       .select()
       .from(perguntas)
-      .where(eq(perguntas.id, id))
-
-    return pergunta ?? null
-  }
-
-  async create(data: CreatePerguntasData) {
-    const [pergunta] = await this.db.insert(perguntas).output().values(data)
-
-    if (!pergunta) {
-      throw new Error('Failed to create Pergunta')
-    }
-    return pergunta
+      .where(inArray(perguntas.tituloId, tituloIds))
+      .orderBy(asc(perguntas.id))
   }
 }

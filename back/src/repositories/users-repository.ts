@@ -18,11 +18,6 @@ export interface CreateUserData {
 export interface UsersRepository {
   findByEmployeeNumber(employeeNumber: string): Promise<User | null>
   /**
-   * Active people whose name contains `term` or whose employee number starts
-   * with it (when it is all digits), ordered by name, at most `limit`.
-   */
-  searchActive(term: string, limit: number): Promise<User[]>
-  /**
    * Inserts the person if they are not there yet. Never fails because someone
    * else got there first (two first logins at the same time) and never
    * overwrites an existing row.

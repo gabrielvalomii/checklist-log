@@ -12,21 +12,6 @@ export class InMemoryUsersRepository implements UsersRepository {
     return this.items.find((u) => u.employeeNumber === employeeNumber) ?? null
   }
 
-  async searchActive(term: string, limit: number) {
-    const text = term.trim().toLowerCase()
-    const digits = /^\d+$/.test(text) ? text.replace(/^0+/, '') : null
-
-    return this.items
-      .filter(
-        (u) =>
-          u.active &&
-          (u.name.toLowerCase().includes(text) ||
-            (digits !== null && u.employeeNumber.startsWith(digits))),
-      )
-      .sort((a, b) => a.name.localeCompare(b.name))
-      .slice(0, limit)
-  }
-
   async createIfMissing(data: CreateUserData) {
     if (await this.findByEmployeeNumber(data.employeeNumber)) return
 
