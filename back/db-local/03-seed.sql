@@ -12,7 +12,8 @@ INSERT INTO [core].[WorkCenter] ([PlantId], [Name], [Slug])
 VALUES (1, 'Linha 1', 'linha-1'), (1, 'Linha 2', 'linha-2');
 
 INSERT INTO [core].[User] ([EmployeeNumber], [Name], [Email])
-VALUES ('1001', 'Admin Teste', NULL), ('1002', 'Usuario Teste', NULL);
+VALUES ('1001', 'Admin Teste', NULL), ('1002', 'Usuario Teste', NULL),
+  ('2001', N'Carlos Mendes', NULL); -- pessoa fictícia
 
 INSERT INTO [portal].[App] ([app_id], [is_active]) VALUES ('checklist', 1);
 

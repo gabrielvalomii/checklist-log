@@ -13,6 +13,10 @@ import type { MyhdFetch } from '../myhd-auth-provider.js'
 //
 // Any employee number logs in with the password set in AUTH_DEV_PASSWORD.
 
+// Made-up people with a real-looking name (also in db-local/03-seed.sql).
+// Any other number is "Usuário Dev <number>".
+const NAMES: Record<number, string> = { 2001: 'Carlos Mendes' }
+
 const myhdBody = (body: Record<string, unknown>) =>
   new Response(JSON.stringify(body), {
     status: 200,
@@ -40,7 +44,7 @@ export function createFakeMyhdFetch(devPassword: string): MyhdFetch {
       respuesta: 'OK',
       codigo: 200,
       num_empleado: numEmpleado,
-      nombre: `Usuário Dev ${number}`,
+      nombre: NAMES[number] ?? `Usuário Dev ${number}`,
       email: `dev${number}@checklist.local`,
     })
   }

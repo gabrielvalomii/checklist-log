@@ -18,9 +18,9 @@ let sut: CreateExecucao
 
 // Checklist 1, version 1: Cabeça (perguntas 1 and 2) and Mãos (pergunta 3)
 const todas = [
-  { perguntaId: 1, resposta: 'C' },
-  { perguntaId: 2, resposta: 'NC', observacao: 'Óculos riscado' },
-  { perguntaId: 3, resposta: 'NA', observacao: '' },
+  { perguntaId: 1, resposta: 'Conforme' },
+  { perguntaId: 2, resposta: 'Não conforme', observacao: 'Óculos riscado' },
+  { perguntaId: 3, resposta: 'Não aplicável', observacao: '' },
 ]
 
 describe('CreateExecucao', () => {
@@ -75,16 +75,31 @@ describe('CreateExecucao', () => {
     })
     // Empty or missing observation = null
     expect(respostasRepository.items).toEqual([
-      { id: 1, execucaoId: 1, perguntaId: 1, resposta: 'C', observacao: null },
+      { id: 1, execucaoId: 1, perguntaId: 1, resposta: 'Conforme', observacao: null },
       {
         id: 2,
         execucaoId: 1,
         perguntaId: 2,
-        resposta: 'NC',
+        resposta: 'Não conforme',
         observacao: 'Óculos riscado',
       },
-      { id: 3, execucaoId: 1, perguntaId: 3, resposta: 'NA', observacao: null },
+      { id: 3, execucaoId: 1, perguntaId: 3, resposta: 'Não aplicável', observacao: null },
     ])
+  })
+
+  it.each([
+    ['given', 'Engenheiro / CREA 12345', 'Engenheiro / CREA 12345'],
+    ['empty', '', null],
+    ['missing', undefined, null],
+  ])('saves the Cargo/CREA when it is %s', async (_, cargoCrea, esperado) => {
+    const { execucao } = await sut.execute({
+      checklistId: 1,
+      inspetorResponsavel: 'João',
+      cargoCrea,
+      respostas: todas,
+    })
+
+    expect(execucao.cargoCrea).toBe(esperado)
   })
 
   it('answers the active version (the highest one)', async () => {
@@ -103,7 +118,7 @@ describe('CreateExecucao', () => {
     const { execucao } = await sut.execute({
       checklistId: 1,
       inspetorResponsavel: 'João',
-      respostas: [{ perguntaId: 4, resposta: 'C' }],
+      respostas: [{ perguntaId: 4, resposta: 'Conforme' }],
     })
 
     expect(execucao.versao).toBe(2)
@@ -114,7 +129,7 @@ describe('CreateExecucao', () => {
     ['a repeated question', [...todas.slice(0, 2), ...todas.slice(0, 1)]],
     [
       'a question of another version',
-      [...todas.slice(0, 2), { perguntaId: 99, resposta: 'C' }],
+      [...todas.slice(0, 2), { perguntaId: 99, resposta: 'Conforme' }],
     ],
   ])('refuses %s (400)', async (_, respostas) => {
     await expect(

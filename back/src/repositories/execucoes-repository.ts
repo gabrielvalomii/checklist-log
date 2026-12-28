@@ -1,20 +1,16 @@
-// What the use cases know about executions (checklist.Execucao) — one
-// filled-in sheet — and how one is saved with its answers. The MSSQL and
-// in-memory classes implement this contract; use cases never import the
-// database.
-
 export interface Execucao {
   id: number
   checklistId: number
   versao: number
   inspetorResponsavel: string
+  cargoCrea: string | null
   dataExecucao: Date
 }
 
 // One answer of the sheet
 export interface CreateRespostaData {
   perguntaId: number
-  resposta: string // C, NC or NA
+  resposta: string // Conforme, Não conforme or Não aplicável
   observacao: string | null
 }
 
@@ -22,6 +18,7 @@ export interface CreateExecucaoData {
   checklistId: number
   versao: number
   inspetorResponsavel: string
+  cargoCrea?: string | null
   respostas: CreateRespostaData[]
 }
 

@@ -9,6 +9,7 @@ import type { TitulosRepository } from '../../../repositories/titulos-repository
 interface CreateExecucaoRequest {
   checklistId: number
   inspetorResponsavel: string
+  cargoCrea?: string | null
   respostas: {
     perguntaId: number
     resposta: string
@@ -31,6 +32,7 @@ export class CreateExecucao {
   async execute({
     checklistId,
     inspetorResponsavel,
+    cargoCrea,
     respostas,
   }: CreateExecucaoRequest) {
     const checklist = await this.checklistsRepository.findById(checklistId)
@@ -63,6 +65,8 @@ export class CreateExecucao {
       checklistId,
       versao,
       inspetorResponsavel,
+      // An empty or missing Cargo/CREA is saved as NULL
+      cargoCrea: cargoCrea || null,
       respostas: respostas.map((r) => ({
         perguntaId: r.perguntaId,
         resposta: r.resposta,

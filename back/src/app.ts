@@ -18,7 +18,7 @@ import { getChecklistsRoute } from './modules/checklists/routes/get-checklists.j
 import { updateChecklistRoute } from './modules/checklists/routes/update-checklist.js'
 import { createExecucaoRoute } from './modules/execucoes/routes/create-execucao.js'
 import { getExecucaoRoute } from './modules/execucoes/routes/get-execucao.js'
-import { getExecucoesRoute } from './modules/execucoes/routes/get-execucoes.js'
+import { getExecucoesRoute } from './modules/execucoes/routes/get-execucaos.js'
 import { healthRoutes } from './modules/health/routes.js'
 import { getPlantsRoute } from './modules/plants/routes/get-plants.js'
 import { getSectorsRoute } from './modules/sectors/routes/get-sectors.js'

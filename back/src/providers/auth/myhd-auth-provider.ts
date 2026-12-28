@@ -10,12 +10,8 @@ export interface MyhdConfig {
   timeoutMs?: number
 }
 
-// The part of fetch used here. Injectable so local development can answer
-// with a fake MyHD (see dev/fake-myhd.ts) instead of the company API.
 export type MyhdFetch = (url: string, init: RequestInit) => Promise<Response>
 
-// Only the fields used here. MyHD answers `respuesta: 'OK'` and `codigo: 200`
-// when the credentials are valid; anything else is a rejected login.
 const myhdResponseSchema = z.object({
   respuesta: z.unknown(),
   codigo: z.unknown(),
@@ -23,11 +19,9 @@ const myhdResponseSchema = z.object({
   email: z.unknown().optional(),
 })
 
-// Login with employee number + PIN/password.
 export class MyhdAuthProvider implements AuthProvider {
   constructor(
     private readonly config: MyhdConfig,
-    // Looks up the global fetch on each call (tests stub it)
     private readonly fetchMyhd: MyhdFetch = (url, init) => fetch(url, init),
   ) {}
 
@@ -56,7 +50,6 @@ export class MyhdAuthProvider implements AuthProvider {
         signal: AbortSignal.timeout(this.config.timeoutMs ?? 10_000),
       })
     } catch {
-      // Network error or timeout
       throw new AuthUnavailableError()
     }
 
@@ -74,7 +67,6 @@ export class MyhdAuthProvider implements AuthProvider {
     }
 
     return {
-      // Normalized ("0123" → "123"): the key of core.[User]
       employeeNumber,
       name: toName(body.data.nombre, employeeNumber),
       email: toEmail(body.data.email),

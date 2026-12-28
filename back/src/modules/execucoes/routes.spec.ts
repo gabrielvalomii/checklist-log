@@ -14,9 +14,9 @@ let ctx: Awaited<ReturnType<typeof createTestApp>>
 const body = {
   inspetorResponsavel: 'João',
   respostas: [
-    { perguntaId: 1, resposta: 'C' },
-    { perguntaId: 2, resposta: 'NC', observacao: 'Óculos riscado' },
-    { perguntaId: 3, resposta: 'NA' },
+    { perguntaId: 1, resposta: 'Conforme' },
+    { perguntaId: 2, resposta: 'Não conforme', observacao: 'Óculos riscado' },
+    { perguntaId: 3, resposta: 'Não aplicável' },
   ],
 }
 
@@ -69,6 +69,15 @@ describe('execucoes routes', () => {
     expect(ctx.respostasRepository.items).toHaveLength(3)
   })
 
+  it('accepts the optional Cargo/CREA and returns it', async () => {
+    const com = await responder(USER, { ...body, cargoCrea: 'CREA 12345' })
+    const sem = await responder(USER, body)
+
+    expect(com.json().execucao.cargoCrea).toBe('CREA 12345')
+    expect(sem.statusCode).toBe(201)
+    expect(sem.json().execucao.cargoCrea).toBeNull()
+  })
+
   it('refuses a missing question with 400', async () => {
     const response = await responder(ADMIN, {
       ...body,
@@ -81,10 +90,14 @@ describe('execucoes routes', () => {
 
   it.each([
     [
-      'an answer that is not C, NC or NA',
+      'an answer that is not Conforme, Não conforme or Não aplicável',
       { ...body, respostas: [{ perguntaId: 1, resposta: 'X' }] },
     ],
     ['a blank inspector', { ...body, inspetorResponsavel: '  ' }],
+    [
+      'a Cargo/CREA over 100 characters',
+      { ...body, cargoCrea: 'x'.repeat(101) },
+    ],
     ['no answer', { ...body, respostas: [] }],
   ])('refuses %s with 400', async (_, payload) => {
     const response = await responder(ADMIN, payload)
@@ -119,7 +132,7 @@ describe('execucoes routes', () => {
     expect(uma.json().respostas[1]).toMatchObject({
       titulo: 'Cabeça',
       pergunta: 'Óculos',
-      resposta: 'NC',
+      resposta: 'Não conforme',
       observacao: 'Óculos riscado',
     })
   })

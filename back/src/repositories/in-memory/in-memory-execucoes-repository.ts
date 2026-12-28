@@ -34,6 +34,7 @@ export class InMemoryExecucoesRepository implements ExecucoesRepository {
     const execucao: Execucao = {
       id: this.items.length + 1,
       ...data,
+      cargoCrea: data.cargoCrea ?? null,
       dataExecucao: new Date(),
     }
     this.items.push(execucao)

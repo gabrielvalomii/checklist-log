@@ -1,5 +1,11 @@
 import { sql } from 'drizzle-orm'
-import { datetime2, int, mssqlSchema, nvarchar } from 'drizzle-orm/mssql-core'
+import {
+  check,
+  datetime2,
+  int,
+  mssqlSchema,
+  nvarchar,
+} from 'drizzle-orm/mssql-core'
 import { plants } from '../core-schema.js'
 
 // Tables OF THE CHECKLIST, in the [checklist] schema of the shared company
@@ -29,17 +35,18 @@ export const sectors = checklistSchema.table('Sector', {
 export const checklists = checklistSchema.table('Checklist', {
   id: int('Id').identity().primaryKey(),
   nome: nvarchar('Nome', { length: 100 }).notNull(),
-  sectorId: int('SectorId')
-    .notNull()
-    .references(() => sectors.id),
-  // SEMANAL, MENSAL, ANUAL or POS_IMPACTO (the API only accepts these)
-  tipoInspecao: nvarchar('TipoInspecao', { length: 20 }).notNull(),
   linha: nvarchar('Linha', { length: 100 }).notNull(),
-})
+  sectorId: int('SectorId').notNull().references(() => sectors.id),
+  tipoInspecao: nvarchar('TipoInspecao', { length: 20 }).notNull(),
+}, (table) => [
+  // Same options as tipoInspecaoSchema (modules/checklists/schemas.ts):
+  // changing one means changing the other
+  check(
+    'CK_Checklist_TipoInspecao',
+    sql`${table.tipoInspecao} IN ('SEMANAL', 'MENSAL', 'ANUAL', 'POS_IMPACTO')`,
+  ),
+])
 
-// checklist.Titulos: the titles of each checklist ("Cabeça", "Mãos"...).
-// Versao: when the checklist is edited, a new set of titles is created with
-// Versao + 1. The active version is the highest one.
 export const titulos = checklistSchema.table('Titulos', {
   id: int('Id').identity().primaryKey(),
   checklistId: int('ChecklistId')
@@ -49,9 +56,9 @@ export const titulos = checklistSchema.table('Titulos', {
   versao: int('Versao').notNull(),
 })
 
-// checklist.Perguntas: the questions of each title
 export const perguntas = checklistSchema.table('Perguntas', {
   id: int('Id').identity().primaryKey(),
+  //checklistId: int('ChecklistID').notNull().references(() => checklists.id),
   tituloId: int('TituloId')
     .notNull()
     .references(() => titulos.id),
@@ -59,8 +66,6 @@ export const perguntas = checklistSchema.table('Perguntas', {
   descricao: nvarchar('Descricao', { length: 300 }), // optional (NULL)
 })
 
-// checklist.Execucao: one filled-in sheet of a checklist. Versao: the version
-// that was answered, so the history always shows the exact questions
 export const execucoes = checklistSchema.table('Execucao', {
   id: int('Id').identity().primaryKey(),
   checklistId: int('ChecklistId')
@@ -71,12 +76,13 @@ export const execucoes = checklistSchema.table('Execucao', {
   inspetorResponsavel: nvarchar('InspetorResponsavel', {
     length: 100,
   }).notNull(),
+  // Job title or CREA number of the inspector, optional (NULL)
+  cargoCrea: nvarchar('CargoCrea', { length: 100 }),
   dataExecucao: datetime2('DataExecucao')
     .notNull()
     .default(sql`SYSUTCDATETIME()`),
 })
 
-// checklist.Respostas: the answer to each question of a sheet
 export const respostas = checklistSchema.table('Respostas', {
   id: int('Id').identity().primaryKey(),
   execucaoId: int('ExecucaoId')
@@ -85,8 +91,8 @@ export const respostas = checklistSchema.table('Respostas', {
   perguntaId: int('PerguntaId')
     .notNull()
     .references(() => perguntas.id),
-  // C (conforme), NC (não conforme) or NA (não se aplica)
-  resposta: nvarchar('Resposta', { length: 2 }).notNull(),
+  // Conforme, Não conforme or Não aplicável
+  resposta: nvarchar('Resposta', { length: 20 }).notNull(),
   observacao: nvarchar('Observacao', { length: 300 }), // optional (NULL)
 })
 

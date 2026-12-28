@@ -4,7 +4,7 @@ import { z } from 'zod'
 // Only routes import this file.
 
 // The three possible answers of the paper sheet
-export const respostaSchema = z.enum(['C', 'NC', 'NA'])
+export const respostaSchema = z.enum(['Conforme', 'Não conforme', 'Não aplicável'])
 
 export const execucaoResponseSchema = z
   .object({
@@ -12,6 +12,7 @@ export const execucaoResponseSchema = z
     checklistId: z.number().int(),
     versao: z.number().int(),
     inspetorResponsavel: z.string(),
+    cargoCrea: z.string().nullable(),
     dataExecucao: z.date(),
   })
   .meta({ id: 'Execucao' })
@@ -40,9 +41,10 @@ export const execucaoParamsSchema = z.object({
 
 // The filled-in sheet: who inspected + one answer per question.
 // Limits follow the columns: InspetorResponsavel nvarchar(100),
-// Observacao nvarchar(300)
+// CargoCrea nvarchar(100), Observacao nvarchar(300)
 export const createExecucaoBodySchema = z.object({
   inspetorResponsavel: z.string().trim().min(1).max(100),
+  cargoCrea: z.string().trim().max(100).nullish(), // optional
   respostas: z
     .array(
       z.object({

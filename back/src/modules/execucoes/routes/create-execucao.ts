@@ -24,7 +24,7 @@ export const createExecucaoRoute: FastifyPluginAsyncZod<
         tags: ['Execucoes'],
         summary: 'Answer a checklist',
         description:
-          'Anyone logged in. The whole sheet in one request: the inspector and one answer (C, NC or NA, optional observation) per question of the ACTIVE version. Every question must be answered exactly once (400 otherwise). 409 if the checklist has no question yet.',
+          'Anyone logged in. The whole sheet in one request: the inspector (cargoCrea is optional) and one answer (Conforme, Não conforme or Não aplicável, optional observation) per question of the ACTIVE version. Every question must be answered exactly once (400 otherwise). 409 if the checklist has no question yet.',
         security: [{ cookieAuth: [] }],
         params: checklistParamsSchema,
         body: createExecucaoBodySchema,
@@ -41,6 +41,7 @@ export const createExecucaoRoute: FastifyPluginAsyncZod<
       const { execucao } = await createExecucao.execute({
         checklistId: request.params.checklistId,
         inspetorResponsavel: request.body.inspetorResponsavel,
+        cargoCrea: request.body.cargoCrea,
         respostas: request.body.respostas,
       })
 

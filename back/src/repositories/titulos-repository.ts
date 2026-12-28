@@ -1,8 +1,3 @@
-// What the use cases know about titles (checklist.Titulos). The MSSQL and
-// in-memory classes implement this contract; use cases never import the
-// database. Read only: titles are saved by the checklists repository, in the
-// same transaction as the checklist (create and update).
-
 export interface Titulo {
   id: number
   checklistId: number

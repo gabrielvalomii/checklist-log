@@ -158,14 +158,14 @@ export function createUseCases({
       titulosRepository,
       execucoesRepository,
     ),
+    getExecucoes: new GetExecucoes(checklistsRepository, execucoesRepository),
+    getExecucao: new GetExecucao(execucoesRepository, respostasRepository),
     createExecucao: new CreateExecucao(
       checklistsRepository,
       titulosRepository,
       perguntasRepository,
       execucoesRepository,
     ),
-    getExecucoes: new GetExecucoes(checklistsRepository, execucoesRepository),
-    getExecucao: new GetExecucao(execucoesRepository, respostasRepository),
   }
 }
 

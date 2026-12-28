@@ -39,7 +39,7 @@ describe('GetExecucao', () => {
       checklistId: 1,
       versao: 1,
       inspetorResponsavel: 'João',
-      respostas: [{ perguntaId: 1, resposta: 'NC', observacao: 'Trincado' }],
+      respostas: [{ perguntaId: 1, resposta: 'Não conforme', observacao: 'Trincado' }],
     })
 
     const { execucao, respostas } = await sut.execute(1)
@@ -52,7 +52,7 @@ describe('GetExecucao', () => {
         titulo: 'Cabeça',
         pergunta: 'Capacete',
         descricao: 'Está usando capacete',
-        resposta: 'NC',
+        resposta: 'Não conforme',
         observacao: 'Trincado',
       },
     ])

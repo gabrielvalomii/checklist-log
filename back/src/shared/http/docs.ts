@@ -62,7 +62,7 @@ export async function registerDocs(
         {
           name: 'Execucoes',
           description:
-            'Checklists respondidos (C, NC, NA) e o histórico de cada um.',
+            'Checklists respondidos (conforme, não conforme, não aplicável) e o histórico de cada um.',
         },
       ],
       // Protected routes declare `security: [{ cookieAuth: [] }]`.
