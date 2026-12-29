@@ -1,4 +1,5 @@
 CREATE SCHEMA [checklist];
+GO
 --> statement-breakpoint
 CREATE TABLE [checklist].[Checklist] (
 	[Id] int IDENTITY(1, 1),
