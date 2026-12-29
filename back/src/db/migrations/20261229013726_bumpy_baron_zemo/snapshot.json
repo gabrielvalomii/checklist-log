@@ -1,0 +1,538 @@
+{
+  "version": "2",
+  "dialect": "mssql",
+  "id": "5bc455ee-6f38-48cd-a435-2667a637e472",
+  "prevIds": [
+    "00000000-0000-0000-0000-000000000000"
+  ],
+  "ddl": [
+    {
+      "name": "checklist",
+      "entityType": "schemas"
+    },
+    {
+      "schema": "checklist",
+      "name": "Checklist",
+      "entityType": "tables"
+    },
+    {
+      "schema": "checklist",
+      "name": "Execucao",
+      "entityType": "tables"
+    },
+    {
+      "schema": "checklist",
+      "name": "Perguntas",
+      "entityType": "tables"
+    },
+    {
+      "schema": "checklist",
+      "name": "Respostas",
+      "entityType": "tables"
+    },
+    {
+      "schema": "checklist",
+      "name": "Sector",
+      "entityType": "tables"
+    },
+    {
+      "schema": "checklist",
+      "name": "Titulos",
+      "entityType": "tables"
+    },
+    {
+      "schema": "checklist",
+      "table": "Checklist",
+      "name": "Id",
+      "type": "int",
+      "notNull": true,
+      "generated": null,
+      "identity": {
+        "seed": 1,
+        "increment": 1
+      },
+      "entityType": "columns"
+    },
+    {
+      "schema": "checklist",
+      "table": "Checklist",
+      "name": "Nome",
+      "type": "nvarchar(100)",
+      "notNull": true,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "checklist",
+      "table": "Checklist",
+      "name": "Linha",
+      "type": "nvarchar(100)",
+      "notNull": true,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "checklist",
+      "table": "Checklist",
+      "name": "SectorId",
+      "type": "int",
+      "notNull": true,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "checklist",
+      "table": "Checklist",
+      "name": "TipoInspecao",
+      "type": "nvarchar(20)",
+      "notNull": true,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "checklist",
+      "table": "Execucao",
+      "name": "Id",
+      "type": "int",
+      "notNull": true,
+      "generated": null,
+      "identity": {
+        "seed": 1,
+        "increment": 1
+      },
+      "entityType": "columns"
+    },
+    {
+      "schema": "checklist",
+      "table": "Execucao",
+      "name": "ChecklistId",
+      "type": "int",
+      "notNull": true,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "checklist",
+      "table": "Execucao",
+      "name": "Versao",
+      "type": "int",
+      "notNull": true,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "checklist",
+      "table": "Execucao",
+      "name": "InspetorResponsavel",
+      "type": "nvarchar(100)",
+      "notNull": true,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "checklist",
+      "table": "Execucao",
+      "name": "CargoCrea",
+      "type": "nvarchar(100)",
+      "notNull": false,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "checklist",
+      "table": "Execucao",
+      "name": "EmployeeNumber",
+      "type": "nvarchar(6)",
+      "notNull": true,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "checklist",
+      "table": "Execucao",
+      "name": "DataExecucao",
+      "type": "datetime2",
+      "notNull": true,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "checklist",
+      "table": "Perguntas",
+      "name": "Id",
+      "type": "int",
+      "notNull": true,
+      "generated": null,
+      "identity": {
+        "seed": 1,
+        "increment": 1
+      },
+      "entityType": "columns"
+    },
+    {
+      "schema": "checklist",
+      "table": "Perguntas",
+      "name": "TituloId",
+      "type": "int",
+      "notNull": true,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "checklist",
+      "table": "Perguntas",
+      "name": "Pergunta",
+      "type": "nvarchar(100)",
+      "notNull": true,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "checklist",
+      "table": "Perguntas",
+      "name": "Descricao",
+      "type": "nvarchar(300)",
+      "notNull": false,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "checklist",
+      "table": "Respostas",
+      "name": "Id",
+      "type": "int",
+      "notNull": true,
+      "generated": null,
+      "identity": {
+        "seed": 1,
+        "increment": 1
+      },
+      "entityType": "columns"
+    },
+    {
+      "schema": "checklist",
+      "table": "Respostas",
+      "name": "ExecucaoId",
+      "type": "int",
+      "notNull": true,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "checklist",
+      "table": "Respostas",
+      "name": "PerguntaId",
+      "type": "int",
+      "notNull": true,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "checklist",
+      "table": "Respostas",
+      "name": "Resposta",
+      "type": "nvarchar(20)",
+      "notNull": true,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "checklist",
+      "table": "Respostas",
+      "name": "Observacao",
+      "type": "nvarchar(300)",
+      "notNull": false,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "checklist",
+      "table": "Sector",
+      "name": "Id",
+      "type": "int",
+      "notNull": true,
+      "generated": null,
+      "identity": {
+        "seed": 1,
+        "increment": 1
+      },
+      "entityType": "columns"
+    },
+    {
+      "schema": "checklist",
+      "table": "Sector",
+      "name": "PlantId",
+      "type": "int",
+      "notNull": true,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "checklist",
+      "table": "Sector",
+      "name": "Nome",
+      "type": "nvarchar(100)",
+      "notNull": true,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "checklist",
+      "table": "Titulos",
+      "name": "Id",
+      "type": "int",
+      "notNull": true,
+      "generated": null,
+      "identity": {
+        "seed": 1,
+        "increment": 1
+      },
+      "entityType": "columns"
+    },
+    {
+      "schema": "checklist",
+      "table": "Titulos",
+      "name": "ChecklistId",
+      "type": "int",
+      "notNull": true,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "checklist",
+      "table": "Titulos",
+      "name": "Nome",
+      "type": "nvarchar(150)",
+      "notNull": true,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "checklist",
+      "table": "Titulos",
+      "name": "Versao",
+      "type": "int",
+      "notNull": true,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "checklist",
+      "table": "Checklist",
+      "name": "Checklist_pkey",
+      "nameExplicit": false,
+      "columns": [
+        "Id"
+      ],
+      "entityType": "pks"
+    },
+    {
+      "schema": "checklist",
+      "table": "Execucao",
+      "name": "Execucao_pkey",
+      "nameExplicit": false,
+      "columns": [
+        "Id"
+      ],
+      "entityType": "pks"
+    },
+    {
+      "schema": "checklist",
+      "table": "Perguntas",
+      "name": "Perguntas_pkey",
+      "nameExplicit": false,
+      "columns": [
+        "Id"
+      ],
+      "entityType": "pks"
+    },
+    {
+      "schema": "checklist",
+      "table": "Respostas",
+      "name": "Respostas_pkey",
+      "nameExplicit": false,
+      "columns": [
+        "Id"
+      ],
+      "entityType": "pks"
+    },
+    {
+      "schema": "checklist",
+      "table": "Sector",
+      "name": "Sector_pkey",
+      "nameExplicit": false,
+      "columns": [
+        "Id"
+      ],
+      "entityType": "pks"
+    },
+    {
+      "schema": "checklist",
+      "table": "Titulos",
+      "name": "Titulos_pkey",
+      "nameExplicit": false,
+      "columns": [
+        "Id"
+      ],
+      "entityType": "pks"
+    },
+    {
+      "schema": "checklist",
+      "table": "Checklist",
+      "name": "Checklist_SectorId_Sector_Id_fk",
+      "columns": [
+        "SectorId"
+      ],
+      "nameExplicit": false,
+      "schemaTo": "checklist",
+      "tableTo": "Sector",
+      "columnsTo": [
+        "Id"
+      ],
+      "onUpdate": "NO ACTION",
+      "onDelete": "NO ACTION",
+      "entityType": "fks"
+    },
+    {
+      "schema": "checklist",
+      "table": "Execucao",
+      "name": "Execucao_ChecklistId_Checklist_Id_fk",
+      "columns": [
+        "ChecklistId"
+      ],
+      "nameExplicit": false,
+      "schemaTo": "checklist",
+      "tableTo": "Checklist",
+      "columnsTo": [
+        "Id"
+      ],
+      "onUpdate": "NO ACTION",
+      "onDelete": "NO ACTION",
+      "entityType": "fks"
+    },
+    {
+      "schema": "checklist",
+      "table": "Perguntas",
+      "name": "Perguntas_TituloId_Titulos_Id_fk",
+      "columns": [
+        "TituloId"
+      ],
+      "nameExplicit": false,
+      "schemaTo": "checklist",
+      "tableTo": "Titulos",
+      "columnsTo": [
+        "Id"
+      ],
+      "onUpdate": "NO ACTION",
+      "onDelete": "NO ACTION",
+      "entityType": "fks"
+    },
+    {
+      "schema": "checklist",
+      "table": "Respostas",
+      "name": "Respostas_ExecucaoId_Execucao_Id_fk",
+      "columns": [
+        "ExecucaoId"
+      ],
+      "nameExplicit": false,
+      "schemaTo": "checklist",
+      "tableTo": "Execucao",
+      "columnsTo": [
+        "Id"
+      ],
+      "onUpdate": "NO ACTION",
+      "onDelete": "NO ACTION",
+      "entityType": "fks"
+    },
+    {
+      "schema": "checklist",
+      "table": "Respostas",
+      "name": "Respostas_PerguntaId_Perguntas_Id_fk",
+      "columns": [
+        "PerguntaId"
+      ],
+      "nameExplicit": false,
+      "schemaTo": "checklist",
+      "tableTo": "Perguntas",
+      "columnsTo": [
+        "Id"
+      ],
+      "onUpdate": "NO ACTION",
+      "onDelete": "NO ACTION",
+      "entityType": "fks"
+    },
+    {
+      "schema": "checklist",
+      "table": "Sector",
+      "name": "Sector_PlantId_Plant_Id_fk",
+      "columns": [
+        "PlantId"
+      ],
+      "nameExplicit": false,
+      "schemaTo": "core",
+      "tableTo": "Plant",
+      "columnsTo": [
+        "Id"
+      ],
+      "onUpdate": "NO ACTION",
+      "onDelete": "NO ACTION",
+      "entityType": "fks"
+    },
+    {
+      "schema": "checklist",
+      "table": "Titulos",
+      "name": "Titulos_ChecklistId_Checklist_Id_fk",
+      "columns": [
+        "ChecklistId"
+      ],
+      "nameExplicit": false,
+      "schemaTo": "checklist",
+      "tableTo": "Checklist",
+      "columnsTo": [
+        "Id"
+      ],
+      "onUpdate": "NO ACTION",
+      "onDelete": "NO ACTION",
+      "entityType": "fks"
+    },
+    {
+      "schema": "checklist",
+      "table": "Checklist",
+      "name": "CK_Checklist_TipoInspecao",
+      "value": "[Checklist].[TipoInspecao] IN ('SEMANAL', 'MENSAL', 'ANUAL', 'POS_IMPACTO')",
+      "entityType": "checks"
+    },
+    {
+      "schema": "checklist",
+      "table": "Execucao",
+      "name": "Execucao_DataExecucao_default",
+      "column": "DataExecucao",
+      "nameExplicit": false,
+      "default": "(SYSUTCDATETIME())",
+      "entityType": "defaults"
+    }
+  ],
+  "renames": []
+}
