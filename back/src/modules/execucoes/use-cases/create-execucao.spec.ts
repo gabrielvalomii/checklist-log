@@ -4,6 +4,7 @@ import { ChecklistSemPerguntasError } from '../../../_errors/execucao-errors/che
 import { RespostasInvalidasError } from '../../../_errors/execucao-errors/respostas-invalidas-error.js'
 import { InMemoryChecklistsRepository } from '../../../repositories/in-memory/in-memory-checklists-repository.js'
 import { InMemoryExecucoesRepository } from '../../../repositories/in-memory/in-memory-execucoes-repository.js'
+import { InMemoryFuncionariosRepository } from '../../../repositories/in-memory/in-memory-funcionarios-repository.js'
 import { InMemoryPerguntasRepository } from '../../../repositories/in-memory/in-memory-perguntas-repository.js'
 import { InMemoryRespostasRepository } from '../../../repositories/in-memory/in-memory-respostas-repository.js'
 import { InMemoryTitulosRepository } from '../../../repositories/in-memory/in-memory-titulos-repository.js'
@@ -14,6 +15,7 @@ let perguntasRepository: InMemoryPerguntasRepository
 let checklistsRepository: InMemoryChecklistsRepository
 let respostasRepository: InMemoryRespostasRepository
 let execucoesRepository: InMemoryExecucoesRepository
+let funcionariosRepository: InMemoryFuncionariosRepository
 let sut: CreateExecucao
 
 // Checklist 1, version 1: Cabeça (perguntas 1 and 2) and Mãos (pergunta 3)
@@ -36,6 +38,12 @@ describe('CreateExecucao', () => {
       perguntasRepository,
     )
     execucoesRepository = new InMemoryExecucoesRepository(respostasRepository)
+    funcionariosRepository = new InMemoryFuncionariosRepository()
+    funcionariosRepository.items.push({
+      employeeNumber: '1002',
+      nome: 'Bruno Henrique Costa',
+      cargo: 'Técnico de Segurança',
+    })
     await checklistsRepository.create({
       nome: 'Inspeção de EPI',
       sectorId: 1,
@@ -57,13 +65,15 @@ describe('CreateExecucao', () => {
       titulosRepository,
       perguntasRepository,
       execucoesRepository,
+      funcionariosRepository,
     )
   })
 
   it('saves the execution with the active version and all the answers', async () => {
     const { execucao } = await sut.execute({
       checklistId: 1,
-      inspetorResponsavel: 'João',
+      employeeNumber: '1002',
+      nomeLogin: 'Nome do login',
       respostas: todas,
     })
 
@@ -71,7 +81,10 @@ describe('CreateExecucao', () => {
       id: 1,
       checklistId: 1,
       versao: 1,
-      inspetorResponsavel: 'João',
+      employeeNumber: '1002',
+      // From the employees table, not from the login
+      inspetorResponsavel: 'Bruno Henrique Costa',
+      cargoCrea: 'Técnico de Segurança',
     })
     // Empty or missing observation = null
     expect(respostasRepository.items).toEqual([
@@ -87,19 +100,16 @@ describe('CreateExecucao', () => {
     ])
   })
 
-  it.each([
-    ['given', 'Engenheiro / CREA 12345', 'Engenheiro / CREA 12345'],
-    ['empty', '', null],
-    ['missing', undefined, null],
-  ])('saves the Cargo/CREA when it is %s', async (_, cargoCrea, esperado) => {
+  it('uses the login name and no job title for someone missing from the employees table', async () => {
     const { execucao } = await sut.execute({
       checklistId: 1,
-      inspetorResponsavel: 'João',
-      cargoCrea,
+      employeeNumber: '5555',
+      nomeLogin: 'Usuário Dev 5555',
       respostas: todas,
     })
 
-    expect(execucao.cargoCrea).toBe(esperado)
+    expect(execucao.inspetorResponsavel).toBe('Usuário Dev 5555')
+    expect(execucao.cargoCrea).toBeNull()
   })
 
   it('answers the active version (the highest one)', async () => {
@@ -117,7 +127,8 @@ describe('CreateExecucao', () => {
 
     const { execucao } = await sut.execute({
       checklistId: 1,
-      inspetorResponsavel: 'João',
+      employeeNumber: '1002',
+      nomeLogin: 'Nome do login',
       respostas: [{ perguntaId: 4, resposta: 'Conforme' }],
     })
 
@@ -133,7 +144,7 @@ describe('CreateExecucao', () => {
     ],
   ])('refuses %s (400)', async (_, respostas) => {
     await expect(
-      sut.execute({ checklistId: 1, inspetorResponsavel: 'João', respostas }),
+      sut.execute({ checklistId: 1, employeeNumber: '1002', nomeLogin: 'Nome do login', respostas }),
     ).rejects.toBeInstanceOf(RespostasInvalidasError)
     expect(execucoesRepository.items).toHaveLength(0)
   })
@@ -150,7 +161,8 @@ describe('CreateExecucao', () => {
     await expect(
       sut.execute({
         checklistId: 2,
-        inspetorResponsavel: 'João',
+        employeeNumber: '1002',
+        nomeLogin: 'Nome do login',
         respostas: todas,
       }),
     ).rejects.toBeInstanceOf(ChecklistSemPerguntasError)
@@ -160,7 +172,8 @@ describe('CreateExecucao', () => {
     await expect(
       sut.execute({
         checklistId: 999,
-        inspetorResponsavel: 'João',
+        employeeNumber: '1002',
+        nomeLogin: 'Nome do login',
         respostas: todas,
       }),
     ).rejects.toBeInstanceOf(ChecklistNotFoundError)

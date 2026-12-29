@@ -33,7 +33,19 @@ const database = await connectDatabase({
   trustServerCertificate: env.DB_TRUST_SERVER_CERTIFICATE,
 })
 
-const container = createContainer(database.db, {
+// Company employees table: its own connection (another login, maybe another
+// database). Read only
+const funcionariosDatabase = await connectDatabase({
+  server: env.FUNCIONARIOS_DB_SERVER ?? env.DB_SERVER,
+  port: env.FUNCIONARIOS_DB_PORT ?? env.DB_PORT,
+  database: env.FUNCIONARIOS_DB_NAME ?? env.DB_NAME,
+  user: env.FUNCIONARIOS_DB_USER ?? env.DB_USER,
+  password: env.FUNCIONARIOS_DB_PASSWORD ?? env.DB_PASSWORD,
+  encrypt: env.DB_ENCRYPT,
+  trustServerCertificate: env.DB_TRUST_SERVER_CERTIFICATE,
+})
+
+const container = createContainer(database.db, funcionariosDatabase.db, {
   portalAppId: env.PORTAL_APP_ID,
   rolesCacheTtlMs: env.AUTH_ROLES_CACHE_SECONDS * 1000,
   myhd: { url: env.MYHD_URL, aplicacion: env.MYHD_APLICACION },
@@ -57,7 +69,10 @@ const app = await buildApp({
   logger: loggerOptions(env),
 })
 
-app.addHook('onClose', () => database.close())
+app.addHook('onClose', async () => {
+  await database.close()
+  await funcionariosDatabase.close()
+})
 
 let shuttingDown = false
 
@@ -84,6 +99,9 @@ await app.listen({ host: env.HOST, port: env.PORT })
 
 // Which database this process is using (.env.local points it at Docker)
 app.log.info(`Database: ${env.DB_SERVER}:${env.DB_PORT}/${env.DB_NAME}`)
+app.log.info(
+  `Funcionarios database: ${env.FUNCIONARIOS_DB_SERVER ?? env.DB_SERVER}:${env.FUNCIONARIOS_DB_PORT ?? env.DB_PORT}/${env.FUNCIONARIOS_DB_NAME ?? env.DB_NAME}`,
+)
 
 if (env.AUTH_DEV_MODE) {
   app.log.warn(

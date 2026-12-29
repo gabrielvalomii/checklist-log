@@ -4,6 +4,7 @@ export interface Execucao {
   versao: number
   inspetorResponsavel: string
   cargoCrea: string | null
+  employeeNumber: string
   dataExecucao: Date
 }
 
@@ -19,12 +20,15 @@ export interface CreateExecucaoData {
   versao: number
   inspetorResponsavel: string
   cargoCrea?: string | null
+  employeeNumber: string
   respostas: CreateRespostaData[]
 }
 
 export interface ExecucoesRepository {
   // The executions of a checklist, newest first (the history)
   findMany(checklistId: number): Promise<Execucao[]>
+  // The executions saved by this employee number, newest first
+  findManyByEmployeeNumber(employeeNumber: string): Promise<Execucao[]>
   findById(id: number): Promise<Execucao | null>
   // Did anyone answer this version of the checklist?
   existsByVersao(checklistId: number, versao: number): Promise<boolean>

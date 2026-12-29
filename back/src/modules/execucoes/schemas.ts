@@ -39,12 +39,10 @@ export const execucaoParamsSchema = z.object({
   execucaoId: z.coerce.number().int().positive(),
 })
 
-// The filled-in sheet: who inspected + one answer per question.
-// Limits follow the columns: InspetorResponsavel nvarchar(100),
-// CargoCrea nvarchar(100), Observacao nvarchar(300)
+// The filled-in sheet: one answer per question. The inspector comes from the
+// session and the employees table, never from the body.
+// Limit follows the column: Observacao nvarchar(300)
 export const createExecucaoBodySchema = z.object({
-  inspetorResponsavel: z.string().trim().min(1).max(100),
-  cargoCrea: z.string().trim().max(100).nullish(), // optional
   respostas: z
     .array(
       z.object({

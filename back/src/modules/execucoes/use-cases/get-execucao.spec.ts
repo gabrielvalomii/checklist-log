@@ -39,6 +39,7 @@ describe('GetExecucao', () => {
       checklistId: 1,
       versao: 1,
       inspetorResponsavel: 'João',
+      employeeNumber: '1002',
       respostas: [{ perguntaId: 1, resposta: 'Não conforme', observacao: 'Trincado' }],
     })
 

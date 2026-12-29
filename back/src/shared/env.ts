@@ -38,6 +38,14 @@ const envSchema = z
     DB_ENCRYPT: z.stringbool().default(true),
     DB_TRUST_SERVER_CERTIFICATE: z.stringbool().default(false),
 
+    // Company employees table (name and job title of the inspector), read
+    // through its own connection. Each one not set = the DB_* value
+    FUNCIONARIOS_DB_SERVER: optionalString,
+    FUNCIONARIOS_DB_PORT: z.coerce.number().int().positive().optional(),
+    FUNCIONARIOS_DB_NAME: optionalString,
+    FUNCIONARIOS_DB_USER: optionalString,
+    FUNCIONARIOS_DB_PASSWORD: optionalString,
+
     // MyHD: company API that validates employee number + PIN/password
     MYHD_URL: z.url(),
     MYHD_APLICACION: z.string().min(1),

@@ -19,6 +19,8 @@ import { updateChecklistRoute } from './modules/checklists/routes/update-checkli
 import { createExecucaoRoute } from './modules/execucoes/routes/create-execucao.js'
 import { getExecucaoRoute } from './modules/execucoes/routes/get-execucao.js'
 import { getExecucoesRoute } from './modules/execucoes/routes/get-execucaos.js'
+import { getMinhasExecucoesRoute } from './modules/execucoes/routes/get-minhas-execucoes.js'
+import { getFuncionarioLogadoRoute } from './modules/funcionarios/routes/get-funcionario-logado.js'
 import { healthRoutes } from './modules/health/routes.js'
 import { getPlantsRoute } from './modules/plants/routes/get-plants.js'
 import { getSectorsRoute } from './modules/sectors/routes/get-sectors.js'
@@ -130,6 +132,14 @@ export async function buildApp({
   })
   await app.register(getExecucaoRoute, {
     getExecucao: container.getExecucao,
+    requireAuth,
+  })
+  await app.register(getMinhasExecucoesRoute, {
+    getMinhasExecucoes: container.getMinhasExecucoes,
+    requireAuth,
+  })
+  await app.register(getFuncionarioLogadoRoute, {
+    getFuncionarioLogado: container.getFuncionarioLogado,
     requireAuth,
   })
 

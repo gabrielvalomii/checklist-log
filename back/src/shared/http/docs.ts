@@ -64,6 +64,11 @@ export async function registerDocs(
           description:
             'Checklists respondidos (conforme, não conforme, não aplicável) e o histórico de cada um.',
         },
+        {
+          name: 'Funcionarios',
+          description:
+            'Nome e cargo de quem está logado, lidos da tabela de funcionários da empresa.',
+        },
       ],
       // Protected routes declare `security: [{ cookieAuth: [] }]`.
       components: {

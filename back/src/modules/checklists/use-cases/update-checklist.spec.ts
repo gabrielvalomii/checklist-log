@@ -102,6 +102,7 @@ describe('UpdateChecklist', () => {
       checklistId: 1,
       versao: 1,
       inspetorResponsavel: 'João',
+      employeeNumber: '1002',
       respostas: [],
     })
 

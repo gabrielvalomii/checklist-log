@@ -17,6 +17,7 @@ const CONTAINER = 'checklist-mssql'
 const [DOCKER, ...DOCKER_PREFIX] =
   process.platform === 'win32' ? ['wsl', '-e', 'docker'] : ['docker']
 const DATABASE = 'CheckList'
+const FUNCIONARIOS_DATABASE = 'Funcionarios'
 
 // Stops with a clear message when the container is missing, stopped or still
 // starting (the healthcheck in docker-compose.yml runs a SELECT 1)
@@ -95,6 +96,16 @@ const script = [
   readFileSync('db-local/01-core-portal.sql', 'utf8'),
   checklistTablesSql(),
   readFileSync('db-local/03-seed.sql', 'utf8'),
+  // Banco separado que simula a tabela de funcionários da empresa
+  `IF DB_ID('${FUNCIONARIOS_DATABASE}') IS NOT NULL BEGIN`,
+  `  ALTER DATABASE [${FUNCIONARIOS_DATABASE}] SET SINGLE_USER WITH ROLLBACK IMMEDIATE;`,
+  `  DROP DATABASE [${FUNCIONARIOS_DATABASE}];`,
+  'END',
+  `CREATE DATABASE [${FUNCIONARIOS_DATABASE}];`,
+  'GO',
+  `USE [${FUNCIONARIOS_DATABASE}];`,
+  'GO',
+  readFileSync('db-local/04-funcionarios.sql', 'utf8'),
 ].join('\n')
 
 execFileSync(
@@ -111,4 +122,6 @@ execFileSync(
   { input: script, stdio: ['pipe', 'inherit', 'inherit'] },
 )
 
-console.log(`Banco local ${DATABASE} recriado no container ${CONTAINER}.`)
+console.log(
+  `Bancos locais ${DATABASE} e ${FUNCIONARIOS_DATABASE} recriados no container ${CONTAINER}.`,
+)

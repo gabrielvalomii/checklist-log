@@ -4,6 +4,7 @@ import { FakeAuthProvider } from '../providers/auth/in-memory/fake-auth-provider
 import { InMemoryAccessRepository } from '../repositories/in-memory/in-memory-access-repository.js'
 import { InMemoryChecklistsRepository } from '../repositories/in-memory/in-memory-checklists-repository.js'
 import { InMemoryExecucoesRepository } from '../repositories/in-memory/in-memory-execucoes-repository.js'
+import { InMemoryFuncionariosRepository } from '../repositories/in-memory/in-memory-funcionarios-repository.js'
 import { InMemoryPerguntasRepository } from '../repositories/in-memory/in-memory-perguntas-repository.js'
 import { InMemoryPlantsRepository } from '../repositories/in-memory/in-memory-plants-repository.js'
 import { InMemoryRespostasRepository } from '../repositories/in-memory/in-memory-respostas-repository.js'
@@ -75,6 +76,13 @@ export async function createTestApp({ docsEnabled = false } = {}) {
   const execucoesRepository = new InMemoryExecucoesRepository(
     respostasRepository,
   )
+  // Company employees table: 1001 is there, 1002 is not (gets the login name)
+  const funcionariosRepository = new InMemoryFuncionariosRepository()
+  funcionariosRepository.items.push({
+    employeeNumber: ADMIN,
+    nome: 'Ana Paula Ribeiro',
+    cargo: 'Engenheira de Segurança',
+  })
 
   const app = await buildApp({
     container: createUseCases({
@@ -89,6 +97,7 @@ export async function createTestApp({ docsEnabled = false } = {}) {
       perguntasRepository,
       execucoesRepository,
       respostasRepository,
+      funcionariosRepository,
     }),
     session: {
       jwtSecret: 'a'.repeat(32),
@@ -130,5 +139,6 @@ export async function createTestApp({ docsEnabled = false } = {}) {
     perguntasRepository,
     execucoesRepository,
     respostasRepository,
+    funcionariosRepository,
   }
 }

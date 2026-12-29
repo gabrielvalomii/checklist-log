@@ -3,13 +3,14 @@ import { ChecklistSemPerguntasError } from '../../../_errors/execucao-errors/che
 import { RespostasInvalidasError } from '../../../_errors/execucao-errors/respostas-invalidas-error.js'
 import type { ChecklistsRepository } from '../../../repositories/checklists-repository.js'
 import type { ExecucoesRepository } from '../../../repositories/execucoes-repository.js'
+import type { FuncionariosRepository } from '../../../repositories/funcionarios-repository.js'
 import type { PerguntasRepository } from '../../../repositories/perguntas-repository.js'
 import type { TitulosRepository } from '../../../repositories/titulos-repository.js'
 
 interface CreateExecucaoRequest {
   checklistId: number
-  inspetorResponsavel: string
-  cargoCrea?: string | null
+  employeeNumber: string // of who is logged in
+  nomeLogin: string // displayName of the session
   respostas: {
     perguntaId: number
     resposta: string
@@ -27,12 +28,13 @@ export class CreateExecucao {
     private readonly titulosRepository: TitulosRepository,
     private readonly perguntasRepository: PerguntasRepository,
     private readonly execucoesRepository: ExecucoesRepository,
+    private readonly funcionariosRepository: FuncionariosRepository,
   ) {}
 
   async execute({
     checklistId,
-    inspetorResponsavel,
-    cargoCrea,
+    employeeNumber,
+    nomeLogin,
     respostas,
   }: CreateExecucaoRequest) {
     const checklist = await this.checklistsRepository.findById(checklistId)
@@ -60,13 +62,18 @@ export class CreateExecucao {
       respostas.every((r) => idsDaVersao.has(r.perguntaId))
     if (!valido) throw new RespostasInvalidasError() // 400
 
-    // 4. Saves the sheet
+    // 4. The inspector: name and job title of who is logged in, from the
+    //    company employees table (not typed). Missing from it: login name
+    const funcionario =
+      await this.funcionariosRepository.findByEmployeeNumber(employeeNumber)
+
+    // 5. Saves the sheet
     const execucao = await this.execucoesRepository.create({
       checklistId,
       versao,
-      inspetorResponsavel,
-      // An empty or missing Cargo/CREA is saved as NULL
-      cargoCrea: cargoCrea || null,
+      inspetorResponsavel: funcionario?.nome ?? nomeLogin,
+      cargoCrea: funcionario?.cargo ?? null,
+      employeeNumber,
       respostas: respostas.map((r) => ({
         perguntaId: r.perguntaId,
         resposta: r.resposta,

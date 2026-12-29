@@ -17,6 +17,14 @@ export class MssqlExecucoesRepository implements ExecucoesRepository {
       .orderBy(desc(execucoes.dataExecucao), desc(execucoes.id))
   }
 
+  async findManyByEmployeeNumber(employeeNumber: string) {
+    return this.db
+      .select()
+      .from(execucoes)
+      .where(eq(execucoes.employeeNumber, employeeNumber))
+      .orderBy(desc(execucoes.dataExecucao), desc(execucoes.id))
+  }
+
   async findById(id: number) {
     const [execucao] = await this.db
       .select()

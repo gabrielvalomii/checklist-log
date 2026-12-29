@@ -8,6 +8,8 @@ import { UpdateChecklist } from './modules/checklists/use-cases/update-checklist
 import { CreateExecucao } from './modules/execucoes/use-cases/create-execucao.js'
 import { GetExecucao } from './modules/execucoes/use-cases/get-execucao.js'
 import { GetExecucoes } from './modules/execucoes/use-cases/get-execucoes.js'
+import { GetMinhasExecucoes } from './modules/execucoes/use-cases/get-minhas-execucoes.js'
+import { GetFuncionarioLogado } from './modules/funcionarios/use-cases/get-funcionario-logado.js'
 import { GetPlants } from './modules/plants/use-cases/get-plants.js'
 import { GetSectors } from './modules/sectors/use-cases/get-sectors.js'
 import {
@@ -25,9 +27,11 @@ import type { AccessRepository } from './repositories/access-repository.js'
 import { CachedAccessRepository } from './repositories/cached-access-repository.js'
 import type { ChecklistsRepository } from './repositories/checklists-repository.js'
 import type { ExecucoesRepository } from './repositories/execucoes-repository.js'
+import type { FuncionariosRepository } from './repositories/funcionarios-repository.js'
 import { MssqlAccessRepository } from './repositories/mssql/mssql-access-repository.js'
 import { MssqlChecklistsRepository } from './repositories/mssql/mssql-checklists-repository.js'
 import { MssqlExecucoesRepository } from './repositories/mssql/mssql-execucoes-repository.js'
+import { MssqlFuncionariosRepository } from './repositories/mssql/mssql-funcionarios-repository.js'
 import { MssqlPerguntasRepository } from './repositories/mssql/mssql-perguntas-repository.js'
 import { MssqlPlantsRepository } from './repositories/mssql/mssql-plants-repository.js'
 import { MssqlRespostasRepository } from './repositories/mssql/mssql-respostas-repository.js'
@@ -57,7 +61,12 @@ export interface ContainerConfig {
 
 // Single composition point: picks repository and provider implementations
 // and wires them into use cases. Use cases never import the database.
-export function createContainer(db: Database, config: ContainerConfig) {
+// funcionariosDb: the connection to the company employees table
+export function createContainer(
+  db: Database,
+  funcionariosDb: Database,
+  config: ContainerConfig,
+) {
   const accessRepository = new MssqlAccessRepository(db, config.portalAppId)
 
   return createUseCases({
@@ -87,6 +96,7 @@ export function createContainer(db: Database, config: ContainerConfig) {
     perguntasRepository: new MssqlPerguntasRepository(db),
     execucoesRepository: new MssqlExecucoesRepository(db),
     respostasRepository: new MssqlRespostasRepository(db),
+    funcionariosRepository: new MssqlFuncionariosRepository(funcionariosDb),
   })
 }
 
@@ -106,6 +116,7 @@ interface Dependencies {
   perguntasRepository: PerguntasRepository
   execucoesRepository: ExecucoesRepository
   respostasRepository: RespostasRepository
+  funcionariosRepository: FuncionariosRepository
 }
 
 // Separate from createContainer so tests can build the same container with
@@ -124,6 +135,7 @@ export function createUseCases({
   perguntasRepository,
   execucoesRepository,
   respostasRepository,
+  funcionariosRepository,
 }: Dependencies) {
   return {
     // Login reads the portal directly (no cache): it always sees the
@@ -160,12 +172,15 @@ export function createUseCases({
     ),
     getExecucoes: new GetExecucoes(checklistsRepository, execucoesRepository),
     getExecucao: new GetExecucao(execucoesRepository, respostasRepository),
+    getMinhasExecucoes: new GetMinhasExecucoes(execucoesRepository),
     createExecucao: new CreateExecucao(
       checklistsRepository,
       titulosRepository,
       perguntasRepository,
       execucoesRepository,
+      funcionariosRepository,
     ),
+    getFuncionarioLogado: new GetFuncionarioLogado(funcionariosRepository),
   }
 }
 

@@ -20,6 +20,12 @@ export class InMemoryExecucoesRepository implements ExecucoesRepository {
     return this.items.filter((e) => e.checklistId === checklistId).reverse()
   }
 
+  async findManyByEmployeeNumber(employeeNumber: string) {
+    return this.items
+      .filter((e) => e.employeeNumber === employeeNumber)
+      .reverse()
+  }
+
   async findById(id: number) {
     return this.items.find((e) => e.id === id) ?? null
   }

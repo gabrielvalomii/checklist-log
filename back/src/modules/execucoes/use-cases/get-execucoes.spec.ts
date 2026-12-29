@@ -27,16 +27,19 @@ describe('GetExecucoes', () => {
     await execucoesRepository.create({
       checklistId: 1,
       inspetorResponsavel: 'Ana',
+      employeeNumber: '1002',
       ...dados,
     })
     await execucoesRepository.create({
       checklistId: 2,
       inspetorResponsavel: 'Outro',
+      employeeNumber: '1002',
       ...dados,
     })
     await execucoesRepository.create({
       checklistId: 1,
       inspetorResponsavel: 'Bruno',
+      employeeNumber: '1002',
       ...dados,
     })
 

@@ -72,12 +72,16 @@ export const execucoes = checklistSchema.table('Execucao', {
     .notNull()
     .references(() => checklists.id),
   versao: int('Versao').notNull(),
-  // Typed on the tablet: the app may be shared, so it is not the login
+  // Name and job title of who saved it, copied from the company employees
+  // table at that moment (the history keeps them even if they change later)
   inspetorResponsavel: nvarchar('InspetorResponsavel', {
     length: 100,
   }).notNull(),
-  // Job title or CREA number of the inspector, optional (NULL)
+  // Job title, optional (NULL)
   cargoCrea: nvarchar('CargoCrea', { length: 100 }),
+  // Employee number of who was logged in when saving (from the session,
+  // never from the body): the "my executions" history filters by it
+  employeeNumber: nvarchar('EmployeeNumber', { length: 6 }).notNull(),
   dataExecucao: datetime2('DataExecucao')
     .notNull()
     .default(sql`SYSUTCDATETIME()`),

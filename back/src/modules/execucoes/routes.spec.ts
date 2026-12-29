@@ -12,7 +12,6 @@ let ctx: Awaited<ReturnType<typeof createTestApp>>
 
 // Checklist 1, version 1: Cabeça (perguntas 1 and 2) and Mãos (pergunta 3)
 const body = {
-  inspetorResponsavel: 'João',
   respostas: [
     { perguntaId: 1, resposta: 'Conforme' },
     { perguntaId: 2, resposta: 'Não conforme', observacao: 'Óculos riscado' },
@@ -64,18 +63,25 @@ describe('execucoes routes', () => {
       id: 1,
       checklistId: 1,
       versao: 1,
-      inspetorResponsavel: 'João',
+      // 1002 is not in the employees table: the login name
+      inspetorResponsavel: 'Bruno User',
+      cargoCrea: null,
     })
     expect(ctx.respostasRepository.items).toHaveLength(3)
   })
 
-  it('accepts the optional Cargo/CREA and returns it', async () => {
-    const com = await responder(USER, { ...body, cargoCrea: 'CREA 12345' })
-    const sem = await responder(USER, body)
+  it('fills the inspector from the employees table, ignoring the body', async () => {
+    const response = await responder(ADMIN, {
+      ...body,
+      inspetorResponsavel: 'Outro nome',
+      cargoCrea: 'Outro cargo',
+    })
 
-    expect(com.json().execucao.cargoCrea).toBe('CREA 12345')
-    expect(sem.statusCode).toBe(201)
-    expect(sem.json().execucao.cargoCrea).toBeNull()
+    expect(response.statusCode).toBe(201)
+    expect(response.json().execucao).toMatchObject({
+      inspetorResponsavel: 'Ana Paula Ribeiro',
+      cargoCrea: 'Engenheira de Segurança',
+    })
   })
 
   it('refuses a missing question with 400', async () => {
@@ -92,11 +98,6 @@ describe('execucoes routes', () => {
     [
       'an answer that is not Conforme, Não conforme or Não aplicável',
       { ...body, respostas: [{ perguntaId: 1, resposta: 'X' }] },
-    ],
-    ['a blank inspector', { ...body, inspetorResponsavel: '  ' }],
-    [
-      'a Cargo/CREA over 100 characters',
-      { ...body, cargoCrea: 'x'.repeat(101) },
     ],
     ['no answer', { ...body, respostas: [] }],
   ])('refuses %s with 400', async (_, payload) => {
@@ -135,6 +136,43 @@ describe('execucoes routes', () => {
       resposta: 'Não conforme',
       observacao: 'Óculos riscado',
     })
+  })
+
+  it('saves the employee number of the session, not one from the body', async () => {
+    await responder(USER, { ...body, employeeNumber: '9999' })
+
+    expect(ctx.execucoesRepository.items[0]?.employeeNumber).toBe(USER)
+  })
+
+  it('lists only the executions of the logged-in person', async () => {
+    await responder(USER, body)
+    await responder(ADMIN, body)
+    await responder(USER, body)
+
+    const doUser = await ctx.app.inject({
+      method: 'GET',
+      url: '/execucoes',
+      cookies: await ctx.login(USER),
+    })
+    expect(doUser.statusCode).toBe(200)
+    expect(doUser.json().execucoes.map((e: { id: number }) => e.id)).toEqual([
+      3, 1,
+    ])
+
+    const doAdmin = await ctx.app.inject({
+      method: 'GET',
+      url: '/execucoes',
+      cookies: await ctx.login(ADMIN),
+    })
+    expect(doAdmin.json().execucoes.map((e: { id: number }) => e.id)).toEqual([
+      2,
+    ])
+  })
+
+  it('requires a session to list my executions', async () => {
+    const response = await ctx.app.inject({ method: 'GET', url: '/execucoes' })
+
+    expect(response.statusCode).toBe(401)
   })
 
   it('answers 404 for an execution that does not exist', async () => {
